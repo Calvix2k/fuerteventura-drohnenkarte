@@ -1,0 +1,36 @@
+name: AEMET Warnung nach ntfy
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Warnungen prüfen
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: node scripts/warn-check.js
+
+      - name: Status speichern
+        run: |
+          if [ -n "$(git status --porcelain state/warn.json)" ]; then
+            git config user.name "aemet-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add state/warn.json
+            git commit -m "Update warning state"
+            git push
+          else
+            echo "Keine Änderung"
+          fi
