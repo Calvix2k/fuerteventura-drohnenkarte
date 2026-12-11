@@ -70,8 +70,10 @@
   .spotwind{font-size:11px;color:#5b6b7a;margin-top:3px}
   .warn{display:none;font-size:10.5px;font-weight:700;color:#fff;border-radius:8px;padding:6px 8px;margin:6px 0 0;line-height:1.4}
   .warn.on{display:block}
-  .legal{display:none;font-size:11px;line-height:1.38;border-radius:9px;padding:7px 9px;margin:6px 0 0;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
-  .legal.on{display:block}
+  .legal{display:none;font-size:11px;line-height:1.38;border-radius:9px;padding:7px 9px;margin:6px 0 0;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}  .legal.on{display:block}
+  .nowbox{font-size:11px;line-height:1.35;border-radius:9px;padding:7px 9px;margin:6px 0 0;color:#fff;background:#546e7a;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .nowbox b{display:block;font-size:12px;margin-bottom:1px}
+  .nowbox small{display:block;opacity:.92;font-size:10px;margin-top:2px}
   .legal b{display:block;font-size:12px;margin-bottom:1px}
   .legal small{display:block;opacity:.92;font-size:10px;margin-top:2px}
   .legal a{color:#fff;text-decoration:underline}
@@ -148,6 +150,7 @@
   <h1>Fuerteventura – ENAIRE-Zonen</h1>
   <div class="sub">Offizielle ENAIRE-Daten (Zonas Geográficas UAS) + OpenTopoMap · Stand 12/2026 · keine Rechtsberatung<br><b>Karte antippen = sofort prüfen, ob du hier fliegen darfst</b></div>
   <button id="min" class="min" title="Ein-/ausklappen">−</button>
+  <div id="now" class="nowbox"></div>
   <div id="warn" class="warn"></div>
   <div id="legal" class="legal"></div>
   <div id="wx" class="wx">Wetter lädt …</div>
@@ -261,6 +264,7 @@ map.on('locationfound', function(e){
   else { meAcc.setLatLng(e.latlng).setRadius(e.accuracy); }
   if (wantCheckOnFix) { wantCheckOnFix = false; checkPoint(e.latlng, true); }
   if (typeof rebuildSpotList === 'function') rebuildSpotList();
+  if (typeof updNow === 'function') updNow();
   if(pendingNext){ pendingNext=false; goNearest(); }
 });
 map.on('locationerror', function(e){ alert('Standort nicht verfügbar: '+e.message); });
@@ -419,6 +423,17 @@ setInterval(refreshENAIRE, 60*60*1000);
 
 // ---- 3-Tage-Wind & Sonnenzeiten ----
 const FC_LAT = 28.730, FC_LON = -13.867;
+let fcLat = FC_LAT, fcLon = FC_LON;
+
+function nearestTownName(lat, lon){
+  if (typeof towns === 'undefined') return 'Kartenmitte';
+  let best = null, bd = 1e9;
+  for (let i = 0; i < towns.length; i++) {
+    const d = distKm([lat, lon], [towns[i][1], towns[i][2]]);
+    if (d < bd) { bd = d; best = towns[i][0]; }
+  }
+  return (bd < 4) ? best : 'Kartenmitte';
+}
 function wxIcon(c){
   const m={0:'☀',1:'🌤',2:'⛅',3:'☁',45:'🌫',48:'🌫',51:'🌦',53:'🌦',55:'🌧',61:'🌧',63:'🌧',65:'🌧',66:'🌧',67:'🌧',71:'❄',73:'❄',75:'❄',80:'🌦',81:'🌧',82:'⛈',95:'⛈',96:'⛈',99:'⛈'};
   return m[c] || '·';
@@ -463,8 +478,9 @@ async function buildTrip(){
   }
 }
 
-function buildSun(){
+function buildSun(lat, lon){
   if (typeof SunCalc === 'undefined') return '';
+  lat = lat || FC_LAT; lon = lon || FC_LON;
   let rows = '';
   for (let day = 5; day <= 31; day++) {
     const t = SunCalc.getTimes(new Date(2027,0,day,12,0,0), FC_LAT, FC_LON);
@@ -473,7 +489,7 @@ function buildSun(){
   let today = '';
   try {
     const now = new Date();
-    const t = SunCalc.getTimes(now, FC_LAT, FC_LON);
+    const t = SunCalc.getTimes(now, lat, lon);
     const mi = SunCalc.getMoonIllumination(now);
     const names = ['Neumond','zunehmende Sichel','Halbmond zunehmend','zunehmender Mond','Vollmond','abnehmender Mond','Halbmond abnehmend','abnehmende Sichel'];
     const ph = names[Math.round(mi.phase * 7) % 8];
@@ -531,25 +547,25 @@ function buildFlightWindow(h){
     '<div class="fwtitle">Flugfenster · nächste 12 h · Böen-Limit Mini 2: 38 km/h</div><div class="fw">'+cells+'</div>';
 }
 async function updForecast(){
-  const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + FC_LAT + '&longitude=' + FC_LON +
+  const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + fcLat + '&longitude=' + fcLon +
     '&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_gusts_10m_max' +
     '&hourly=wind_speed_10m,wind_gusts_10m,wind_speed_80m,precipitation,visibility' +
     '&timezone=Atlantic%2FCanary&forecast_days=3';
   try {
     const r = await fetch(u); const j = await r.json(); const d = j.daily;
     const names = ['So','Mo','Di','Mi','Do','Fr','Sa'];
-    let html = '<div class="fc-title">Corralejo · 3 Tage (live)</div>';
+    let html = '<div class="fc-title">' + nearestTownName(fcLat, fcLon) + ' · 3 Tage (live)</div>';
     for (let i = 0; i < d.time.length; i++) {
       const dt = new Date(d.time[i] + 'T12:00:00');
       const day = names[dt.getDay()] + ' ' + String(dt.getDate()).padStart(2,'0') + '.';
       const gust = Math.round(d.wind_gusts_10m_max[i]);
-      const col = gust < 30 ? '#2e7d32' : (gust < 40 ? '#f9a825' : '#c62828');
+      const col = gust < 30 ? '#2e7d32' : (gust < 38 ? '#f9a825' : '#c62828');
       html += '<div class="fc-row"><b>' + day + '</b><span>' + wxIcon(d.weather_code[i]) + ' ' +
         Math.round(d.temperature_2m_max[i]) + '°/' + Math.round(d.temperature_2m_min[i]) + '°</span>' +
         '<span style="color:' + col + ';font-weight:700">💨 ' + Math.round(d.wind_speed_10m_max[i]) + '/' + gust + '</span></div>';
     }
     html += buildFlightWindow(j.hourly);
-    html += buildSun();
+    html += buildSun(fcLat, fcLon);
     html += await buildTrip();
     document.getElementById('fc').innerHTML = html;
   } catch(e) {
@@ -808,12 +824,82 @@ function updSunPos(){
   wxExtra.sun = {dir: compass(az), alt: p.altitude * 180 / Math.PI};
   renderExtra();
 }
+// ---- "Jetzt fliegen?" ----
+let nowAt = 0, nowLat = null, nowLon = null, userMoved = false;
+async function updNow(){
+  const box = document.getElementById('now');
+  if (!box) return;
+  if (!userPos && !userMoved) {
+    box.style.background = '#546e7a';
+    box.innerHTML = '<b>📍 Wo willst du starten?</b><small>◎ für deinen Standort · oder Karte antippen</small>';
+    return;
+  }
+  const pos = userPos || map.getCenter();
+  const now = Date.now();
+  if (nowAt && now - nowAt < 9 * 60 * 1000 && nowLat !== null && distKm([pos.lat, pos.lng], [nowLat, nowLon]) < 2) return;
+  nowAt = now; nowLat = pos.lat; nowLon = pos.lng;
+  try {
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + pos.lat.toFixed(3) + '&longitude=' + pos.lng.toFixed(3) +
+      '&current=wind_speed_10m,wind_gusts_10m,precipitation,visibility&timezone=Atlantic%2FCanary&forecast_days=1';
+    const j = await (await fetch(u)).json();
+    const c = j.current || {};
+    const gust = Math.round(c.wind_gusts_10m != null ? c.wind_gusts_10m : (c.wind_speed_10m || 0));
+    const rain = Number(c.precipitation || 0);
+    const vis = Number(c.visibility != null ? c.visibility : 20000);
+
+    const v = legalVerdict(L.latLng(pos.lat, pos.lng));
+    let color = '#2e7d32', icon = '✅', head = 'Jetzt starten', detail = '';
+
+    if (v.blocked) {
+      color = v.color; icon = '⛔'; head = v.head; detail = v.sub;
+    } else if (gust >= 38) {
+      color = '#c62828'; icon = '⛔'; head = 'Nicht starten – Böen ' + gust + ' km/h';
+    } else if (gust >= 30 || rain >= 0.2 || vis < 8000) {
+      color = '#f9a825'; icon = '⚠'; head = 'Nur mit Vorsicht';
+      if (v.blocked === false && v.icon === '⚠') detail = v.sub;
+    } else if (v.icon === '⚠') {
+      color = v.color; icon = '⚠'; head = v.head; detail = v.sub;
+    }
+
+    let daylight = '';
+    if (typeof SunCalc !== 'undefined') {
+      const t = SunCalc.getTimes(new Date(), pos.lat, pos.lng);
+      const mins = Math.round((t.sunset - new Date()) / 60000);
+      if (mins > 0) {
+        daylight = 'noch ' + Math.floor(mins / 60) + ' h ' + String(mins % 60).padStart(2, '0') + ' Tageslicht';
+        if (mins < 45 && color === '#2e7d32') {
+          color = '#f9a825'; icon = '⚠'; head = 'Nur kurz – Sonnenuntergang in ' + mins + ' min';
+        }
+      } else {
+        daylight = 'Nacht';
+        if (color === '#2e7d32') { color = '#546e7a'; icon = '🌙'; head = 'Nacht – nur mit Beleuchtung'; }
+      }
+    }
+
+    const sub = 'Böen ' + gust + ' km/h · Sicht ' + Math.round(vis / 1000) + ' km' +
+      (rain > 0 ? ' · Regen ' + rain.toFixed(1) + ' mm' : '') +
+      (daylight ? ' · ' + daylight : '') +
+      ' · ' + (userPos ? 'dein Standort' : 'Kartenmitte');
+
+    box.style.background = color;
+    box.innerHTML = '<b>' + icon + ' ' + head + '</b>' + detail + '<small>' + sub + '</small>';
+  } catch (e) {
+    box.textContent = 'Jetzt-Check nicht verfügbar';
+  }
+}
+
 let mvTimer = null;
 map.on('moveend', function(){
   clearTimeout(mvTimer);
-  mvTimer = setTimeout(function(){ updWx(); updTides(); rebuildSpotList(); }, 1200);
+  mvTimer = setTimeout(function(){
+    userMoved = true;
+    updWx(); updTides(); rebuildSpotList(); updNow();
+    const c = map.getCenter();
+    if (distKm([c.lat, c.lng], [fcLat, fcLon]) > 3) { fcLat = c.lat; fcLon = c.lng; updForecast(); }
+  }, 1200);
 });
-updWx(); updMarine(); updAir(); updSunPos(); updTides();
+updWx(); updMarine(); updAir(); updSunPos(); updTides(); updNow();
+setInterval(updNow, 10 * 60 * 1000);
 setInterval(updWx, 10*60*1000);
 setInterval(updMarine, 30*60*1000);
 setInterval(updAir, 30*60*1000);
@@ -1169,20 +1255,20 @@ function legalVerdict(latlng){
 
   if (blockers.length) {
     return {
-      color: blockers[0].c.color, icon: '⛔', head: 'Hier nicht fliegen', hits: hits,
+      color: blockers[0].c.color, icon: '⛔', head: 'Hier nicht fliegen', hits: hits, blocked: true,
       sub: blockers.slice(0, 2).map(describe).join('<br>') +
         (blockers.length > 2 ? '<br>+' + (blockers.length - 2) + ' weitere' : '')
     };
   }
   if (warns.length) {
     return {
-      color: warns[0].c.color, icon: '⚠', head: 'Vorsicht – vor dem Start klären', hits: hits,
+      color: warns[0].c.color, icon: '⚠', head: 'Vorsicht – vor dem Start klären', hits: hits, blocked: false,
       sub: warns.slice(0, 2).map(describe).join('<br>') +
         (warns.length > 2 ? '<br>+' + (warns.length - 2) + ' weitere' : '')
     };
   }
   return {
-    color: '#2e7d32', icon: '✅', head: 'Fliegen grundsätzlich möglich', hits: hits,
+    color: '#2e7d32', icon: '✅', head: 'Fliegen grundsätzlich möglich', hits: hits, blocked: false,
     sub: 'Kein ENAIRE-Schutzgebiet an diesem Punkt'
   };
 }
