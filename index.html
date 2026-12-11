@@ -142,6 +142,7 @@
   .abnblabel{background:#1565c0;color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:700;padding:2px 6px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
   .abnblabel:before{display:none}
   .spot{background:#0a7d3c;color:#fff;border:2px solid #fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;box-shadow:0 2px 7px rgba(0,0,0,.55)}
+  .sight{background:#6d4c41;color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;box-shadow:0 2px 7px rgba(0,0,0,.55)}
 </style>
 </head>
 <body>
@@ -621,7 +622,26 @@ const spots = [
   [28.1775,-14.1634,'Playa de La Lajita','68 km · Ruhige Bucht an der Ostküste, Palmen, klares Wasser. Start am Strand, Dorf meiden.','Zugang: Bus 01/06 bis La Lajita, 5 Min. zum Strand.']
 ];
 const spotObjs = [];
-function distKm(a,b){
+// ---- Kultur & Sehenswürdigkeiten ----
+const sights = [
+  [28.6065,-13.9252,'Casa de los Coroneles','🏰','Kolonialpalast der Inselfürsten aus dem 17. Jh. – La Oliva'],
+  [28.6531,-13.9028,'Cueva del Llano','🕳','Begehbare Lavaröhre mit Besucherzentrum – Villaverde'],
+  [28.4252,-14.0572,'Iglesia Matriz de la Concepción','⛪','Wehrkirche im alten Inselhauptort – Betancuria'],
+  [28.4269,-14.0632,'Mirador de Morro Velosa','👁','Aussichtspunkt von César Manrique – Betancuria'],
+  [28.3508,-14.1072,'Iglesia de Nuestra Señora de Regla','⛪','Berühmte Barockfassade – Pájara'],
+  [28.3256,-14.0492,'Iglesia de San Miguel Arcángel','⛪','Wehrkirche mit wuchtigem Glockenturm – Tuineje'],
+  [28.4307,-14.0125,'Molino de Antigua','🌾','Windmühlen-Museum, daneben das Käse-Museum – Antigua'],
+  [28.4987,-13.8611,'Casa Museo Unamuno','🖼','Exilwohnung des Dichters (1924) – Puerto del Rosario'],
+  [28.3930,-14.0715,'Ermita de la Virgen de la Peña','⛪','Wallfahrtskirche im Palmental – Vega de Río Palmas'],
+  [28.6800,-14.0104,'Castillo de El Cotillo','🏰','Wehrturm aus dem 18. Jh. am Hafen – El Cotillo']
+];
+const sightLayer = L.layerGroup().addTo(map);
+sights.forEach(function(s){
+  const icon = L.divIcon({className:'', html:'<div class="sight">' + s[3] + '</div>', iconSize:[26,26], iconAnchor:[13,13]});
+  const m = L.marker([s[0], s[1]], {icon: icon}).addTo(sightLayer);
+  m.bindPopup('<b>' + s[2] + '</b>' + s[4] +
+    '<div class="plinks"><a href="https://www.google.com/maps/search/?api=1&query=' + s[0] + ',' + s[1] + '" target="_blank">Route · Google</a></div>');
+});function distKm(a,b){
   const R=6371, t=Math.PI/180;
   const dLat=(b[0]-a[0])*t, dLon=(b[1]-a[1])*t;
   const s=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dLon/2)*Math.sin(dLon/2);
@@ -691,6 +711,7 @@ const busLayer = L.layerGroup();
 
 const extra = [
   ['Freie Flächen (ENAIRE)', freeLayer, false, '#2e7d32'],
+  ['Kultur & Sehenswürdigkeiten', sightLayer, true, '#6d4c41'],
   ['Kandidaten (grün)', cand, true, '#2e7d32'],
   ['Empfohlene Spots (1–5)', spotLayer, true, '#0a7d3c'],
   ['Bus-Haltestellen (Tiadhe)', busLayer, false, '#1565c0'],
