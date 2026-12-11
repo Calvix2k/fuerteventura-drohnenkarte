@@ -46,6 +46,9 @@
   .lg i{width:11px;height:11px;border-radius:3px;flex:0 0 11px;margin-top:3px;border:1px solid rgba(255,255,255,.35)}
   .legendbox .lgfoot{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.15);font-size:10px;color:#a9bacb;line-height:1.45}
   .legendbox a{color:#7fd1ff}
+  .legendbox .chk{color:#dce7f0;font-size:12px;margin:5px 0}
+  .legendbox .chk:hover{color:#fff}
+  .legendbox .lgtitle{position:sticky;top:0;background:rgba(15,23,32,.97);padding-bottom:4px;z-index:1}
   .gmaps{position:absolute;z-index:1000;right:14px;bottom:60px;background:#0a7d3c;color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;padding:9px 13px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
   .gmaps:hover{background:#08632f}
   .leaflet-popup-content{font-size:12.5px;line-height:1.45}
@@ -144,7 +147,6 @@
   </div>
   <div class="stand"><span id="stand">ENAIRE: Snapshot 12/2026</span><button id="refresh" class="refresh" title="ENAIRE jetzt aktualisieren">↻</button></div>
   <div id="fc" class="fc">Vorhersage lädt …</div>
-  <div id="toggles"></div>
   <select id="jump"><option value="">Zu einer Zone springen …</option></select>
   <details class="check" id="checklist">
     <summary>Pre-flight-Checkliste</summary>
@@ -224,6 +226,12 @@ map.on('locationfound', function(e){
 });
 map.on('locationerror', function(e){ alert('Standort nicht verfügbar: '+e.message); });
 
+const legendBox = document.getElementById('legendbox');
+if (legendBox) {
+  legendBox.innerHTML = '<div class="lgtitle">Legende &amp; Ebenen</div><div id="toggles"></div>' +
+    '<div class="lgfoot">Alle Flächen sind offizielle ENAIRE-Hinweise, keine Freigabe. ' +
+    'Vor jedem Start <a href="https://drones.enaire.es" target="_blank">ENAIRE Drones</a> live prüfen.</div>';
+}
 const toggles = document.getElementById('toggles');
 const layers = {};
 const groupState = {};
@@ -296,31 +304,12 @@ GROUPS.forEach(function(g){
   };
   const dot = document.createElement('span');
   dot.className = 'dot'; dot.style.background = g.color;
-  lab.appendChild(cb); lab.appendChild(dot); lab.appendChild(document.createTextNode(g.label));
+  lab.appendChild(cb); lab.appendChild(dot); lab.appendChild(document.createTextNode(g.label.replace(/^ENAIRE:\s*/, '')));
   toggles.appendChild(lab);
 });
 
 // ---- Legende (Dropdown) ----
-const legendBox = document.getElementById('legendbox');
 const bLegend = document.getElementById('blegend');
-if (legendBox) {
-  const rows = [];
-  GROUPS.forEach(function(g){
-    if (g.key === 'notam') return;
-    rows.push({c: g.color, t: g.label.replace(/^ENAIRE:\s*/, '')});
-  });
-  rows.push({c: '#b71c1c', t: 'NOTAM – aktive Flugbeschränkung'});
-  rows.push({c: '#0a7d3c', t: 'Empfohlene Spots (1–5)'});
-  rows.push({c: '#1565c0', t: 'Bus-Haltestellen (Tiadhe)'});
-  rows.push({c: '#2e7d32', t: 'Windpfeile – Richtung & Stärke'});
-  let lh = '<div class="lgtitle">Legende</div>';
-  rows.forEach(function(r){
-    lh += '<div class="lg"><i style="background:' + r.c + '"></i><span>' + r.t + '</span></div>';
-  });
-  lh += '<div class="lgfoot">Alle Flächen sind offizielle ENAIRE-Hinweise, keine Freigabe. ' +
-    'Vor jedem Start <a href="https://drones.enaire.es" target="_blank">ENAIRE Drones</a> live prüfen.</div>';
-  legendBox.innerHTML = lh;
-}
 if (bLegend && legendBox) {
   bLegend.onclick = function(e){
     e.stopPropagation();
