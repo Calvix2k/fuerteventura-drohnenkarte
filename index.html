@@ -51,6 +51,11 @@
   .spotwind{font-size:11px;color:#5b6b7a;margin-top:3px}
   .warn{display:none;font-size:10.5px;font-weight:700;color:#fff;border-radius:8px;padding:6px 8px;margin:6px 0 0;line-height:1.4}
   .warn.on{display:block}
+  .legal{display:none;font-size:11px;line-height:1.38;border-radius:9px;padding:7px 9px;margin:6px 0 0;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .legal.on{display:block}
+  .legal b{display:block;font-size:12px;margin-bottom:1px}
+  .legal small{display:block;opacity:.92;font-size:10px;margin-top:2px}
+  .legal a{color:#fff;text-decoration:underline}
   .wx{font-size:11px;line-height:1.5;background:#eef6f0;border-left:4px solid #2e7d32;border-radius:8px 8px 0 0;padding:6px 8px 4px;margin:6px 0 0;color:#13202b}
   .wx2{font-size:10.5px;line-height:1.5;background:#eef6f0;border-left:4px solid #2e7d32;border-radius:0 0 8px 8px;padding:0 8px 6px;margin:0 0 8px;color:#5b6b7a}
   .fw{display:flex;gap:2px;margin-top:3px}
@@ -114,16 +119,16 @@
 <div id="map"></div>
 <div class="bar">
   <h1>Fuerteventura – ENAIRE-Zonen</h1>
-  <div class="sub">Offizielle ENAIRE-Daten (Zonas Geográficas UAS) + OpenTopoMap · Stand 12/2026 · keine Rechtsberatung</div>
+  <div class="sub">Offizielle ENAIRE-Daten (Zonas Geográficas UAS) + OpenTopoMap · Stand 12/2026 · keine Rechtsberatung<br><b>Karte antippen = sofort prüfen, ob du hier fliegen darfst</b></div>
   <button id="min" class="min" title="Ein-/ausklappen">−</button>
   <div id="warn" class="warn"></div>
+  <div id="legal" class="legal"></div>
   <div id="wx" class="wx">Wetter lädt …</div>
   <div id="wx2" class="wx2"></div>
   <div class="wrow">
     <button id="bwind" class="wbtn">Windkarte</button>
     <button id="brain" class="wbtn">Regen</button>
     <button id="bship" class="wbtn alt">Schiffe</button>
-    <button id="bcheck" class="wbtn alt">Punkt prüfen</button>
     <button id="boffline" class="wbtn alt">Offline</button>
     <button id="balarm" class="wbtn alt">🔔 Alarm</button>
   </div>
@@ -190,17 +195,23 @@ locate.onAdd = function(){
   const d = L.DomUtil.create('div','leaflet-bar');
   const a = L.DomUtil.create('a','',d);
   a.href='#'; a.innerHTML='◎'; a.title='Mein Standort'; a.style.cssText='font-size:20px;line-height:26px;text-align:center;font-weight:700';
-  L.DomEvent.on(a,'click',function(ev){ L.DomEvent.stop(ev); map.locate({setView:true,maxZoom:15,enableHighAccuracy:true,watch:true}); });
+  L.DomEvent.on(a,'click',function(ev){
+    L.DomEvent.stop(ev);
+    wantCheckOnFix = true;
+    if (userPos) { checkPoint(userPos, true); wantCheckOnFix = false; }
+    map.locate({setView:true,maxZoom:15,enableHighAccuracy:true,watch:true});
+  });
   return d;
 };
 locate.addTo(map);
-let meMarker=null, meAcc=null, userPos=null, pendingNext=false;
+let meMarker=null, meAcc=null, userPos=null, pendingNext=false, wantCheckOnFix=false;
 map.on('locationfound', function(e){
   userPos = e.latlng;
   if(!meMarker){ meMarker=L.circleMarker(e.latlng,{radius:7,color:'#fff',weight:2,fillColor:'#1565c0',fillOpacity:1}).addTo(map).bindTooltip('Dein Standort'); }
   else { meMarker.setLatLng(e.latlng); }
   if(!meAcc){ meAcc=L.circle(e.latlng,{radius:e.accuracy,color:'#1565c0',weight:1,fillColor:'#1565c0',fillOpacity:0.08}).addTo(map); }
   else { meAcc.setLatLng(e.latlng).setRadius(e.accuracy); }
+  if (wantCheckOnFix) { wantCheckOnFix = false; checkPoint(e.latlng, true); }
   if(pendingNext){ pendingNext=false; goNearest(); }
 });
 map.on('locationerror', function(e){ alert('Standort nicht verfügbar: '+e.message); });
@@ -765,9 +776,18 @@ if (chkReset) chkReset.onclick = function(){
   localStorage.removeItem(CK);
 };
 
-// ---- Punkt-Prüfung ----
-let pickMode = false;
-const bcheck = document.getElementById('bcheck');
+// ---- Punkt-Prüfung (bei jedem Tippen + GPS) ----
+const LEGAL = [
+  {key:'enp',   label:'Naturschutzgebiet (ENP)',  color:'#c62828', icon:'⛔', block:true,  hint:'Start und Flug verboten'},
+  {key:'zepa',  label:'Vogelschutzgebiet (ZEPA)', color:'#7b1fa2', icon:'⛔', block:true,  hint:'Start und Flug verboten'},
+  {key:'restr', label:'Sperrzone',                color:'#d84315', icon:'⛔', block:true,  hint:'Start und Flug verboten'},
+  {key:'aero',  label:'Flugplatz-Schutzzone',     color:'#ef6c00', icon:'⚠', block:false, hint:'Nur mit Freigabe der Flugleitung'},
+  {key:'notam', label:'NOTAM aktiv',              color:'#b71c1c', icon:'⚠', block:false, hint:'Vor dem Start ENAIRE live prüfen'},
+  {key:'infra', label:'Infrastruktur-Schutz',     color:'#6d4c41', icon:'⚠', block:false, hint:'Vor dem Start prüfen'},
+  {key:'rvf',   label:'Foto-Flugbeschränkung',    color:'#5c6bc0', icon:'ℹ', block:false, hint:'Einschränkung für Aufnahmen'},
+  {key:'fiz',   label:'Luftraum EAC/FIZ',         color:'#1565c0', icon:'ℹ', block:false, hint:'Luftraum, Freigabe prüfen'}
+];
+let checkPin = null;
 function pointInRing(pt, ring){
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -787,44 +807,67 @@ function pointInFeature(pt, f){
   if (g.type === 'MultiPolygon') return g.coordinates.some(function(p){ return pointInPoly(pt, p); });
   return false;
 }
-function checkPoint(latlng){
-  const checks = [['enp','Naturschutzgebiet (ENP)','#c62828'],['zepa','Vogelschutz (ZEPA)','#7b1fa2'],['aero','Flugplatz-Zone','#ef6c00'],['restr','Sperrzone','#d84315']];
-  const hits = [];
-  checks.forEach(function(c){
-    const g = layers[c[0]]; if (!g) return;
-    g.eachLayer(function(l){
-      if (l.feature && pointInFeature(latlng, l.feature)) {
-        const p = l.feature.properties || {};
-        hits.push({label:c[1], col:c[2], name:p.name || ''});
-      }
-    });
-  });
-  let html;
-  if (hits.length) {
-    html = '<b style="color:'+hits[0].col+'">⚠ '+hits[0].label+'</b>';
-    hits.slice(0,3).forEach(function(h){ html += '<br><span style="font-size:11px">'+(h.name || '')+'</span>'; });
-    html += '<br><span style="font-size:11px">Hier nicht ohne Genehmigung fliegen.</span>';
+function featureName(p){
+  if (!p) return '';
+  return p.name || p.NAME || p.SITENAME || p.NOMBRE || p.Name || p.title || '';
+}
+function dropPin(latlng){
+  if (!checkPin) {
+    checkPin = L.circleMarker(latlng, {radius:8, color:'#fff', weight:3, fillColor:'#111', fillOpacity:1, pane:'markerPane'}).addTo(map);
   } else {
-    html = '<b style="color:#2e7d32">✅ Kein ENAIRE-Schutzgebiet</b><br><span style="font-size:11px">Ortsgebiet, Privatgrund und ENAIRE live trotzdem prüfen.</span>';
+    checkPin.setLatLng(latlng);
   }
-  L.popup({maxWidth:240}).setLatLng(latlng).setContent(html).openOn(map);
+  checkPin.bringToFront();
 }
-if (bcheck) {
-  bcheck.onclick = function(){
-    pickMode = !pickMode;
-    bcheck.textContent = pickMode ? 'Karte antippen …' : 'Punkt prüfen';
-    bcheck.style.background = pickMode ? '#c62828' : '#1565c0';
-    document.getElementById('map').style.cursor = pickMode ? 'crosshair' : '';
-  };
-  map.on('click', function(e){
-    if (!pickMode) return;
-    pickMode = false;
-    bcheck.textContent = 'Punkt prüfen';
-    bcheck.style.background = '#1565c0';
-    document.getElementById('map').style.cursor = '';
-    checkPoint(e.latlng);
+function checkPoint(latlng, isMe){
+  const hits = [];
+  LEGAL.forEach(function(c){
+    const g = layers[c.key];
+    if (!g) return;
+    let found = null;
+    g.eachLayer(function(l){
+      if (found) return;
+      if (l.feature && pointInFeature(latlng, l.feature)) found = featureName(l.feature.properties) || c.label;
+    });
+    if (found) hits.push({c: c, name: found});
   });
+
+  const box = document.getElementById('legal');
+  if (!box) return;
+
+  const blockers = hits.filter(function(h){ return h.c.block; });
+  const warns = hits.filter(function(h){ return !h.c.block; });
+  const where = isMe ? '📍 Dein Standort' : '📍 Gewählter Punkt';
+  let color, icon, head, sub;
+
+  if (blockers.length) {
+    color = blockers[0].c.color;
+    icon = '⛔';
+    head = 'Hier nicht fliegen';
+    sub = blockers.map(function(h){ return h.c.label + (h.name && h.name !== h.c.label ? ': ' + h.name : ''); }).join(' · ');
+  } else if (warns.length) {
+    color = warns[0].c.color;
+    icon = '⚠';
+    head = 'Vorsicht – vor dem Start klären';
+    sub = warns.map(function(h){ return h.c.label + (h.name && h.name !== h.c.label ? ': ' + h.name : ''); }).join(' · ');
+  } else {
+    color = '#2e7d32';
+    icon = '✅';
+    head = 'Fliegen grundsätzlich möglich';
+    sub = 'Kein ENAIRE-Schutzgebiet an diesem Punkt';
+  }
+
+  box.className = 'legal on';
+  box.style.background = color;
+  box.innerHTML = '<b>' + icon + ' ' + where + ': ' + head + '</b>' + sub +
+    '<small>Max. 120 m · Menschenansammlungen meiden · ' +
+    '<a href="https://drones.enaire.es" target="_blank">ENAIRE live prüfen</a></small>';
+
+  const bar = document.querySelector('.bar');
+  if (bar && bar.classList.contains('collapsed')) bar.classList.remove('collapsed');
+  dropPin(latlng);
 }
+map.on('click', function(e){ checkPoint(e.latlng, false); });
 
 // ---- Offline-Kacheln (Fuerteventura vorab speichern) ----
 const OFFLINE_CACHE = 'fv-map-v3';
