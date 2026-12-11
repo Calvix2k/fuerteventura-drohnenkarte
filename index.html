@@ -56,6 +56,8 @@
   .legal b{display:block;font-size:12px;margin-bottom:1px}
   .legal small{display:block;opacity:.92;font-size:10px;margin-top:2px}
   .legal a{color:#fff;text-decoration:underline}
+  .lv{border-radius:8px;padding:6px 8px;margin:0 0 8px;color:#fff;font-size:11.5px;line-height:1.35}
+  .lv b{display:block;font-size:12.5px;margin-bottom:1px}
   .wx{font-size:11px;line-height:1.5;background:#eef6f0;border-left:4px solid #2e7d32;border-radius:8px 8px 0 0;padding:6px 8px 4px;margin:6px 0 0;color:#13202b}
   .wx2{font-size:10.5px;line-height:1.5;background:#eef6f0;border-left:4px solid #2e7d32;border-radius:0 0 8px 8px;padding:0 8px 6px;margin:0 0 8px;color:#5b6b7a}
   .fw{display:flex;gap:2px;margin-top:3px}
@@ -258,6 +260,7 @@ function buildLayer(g, data){
       if (p.text) h += '<span style="font-size:11px">'+p.text+'</span><br>';
       h += '<div class="plinks"><a href="https://drones.enaire.es" target="_blank">ENAIRE live prüfen</a></div>';
       l.bindPopup(h);
+      l.off('click', l._openPopup, l);
       if (g.key !== 'aero' && g.key !== 'notam' && !nameIndex.some(function(x){ return x.name===nm && x.group===g.key; })) {
         nameIndex.push({name:nm, group:g.key});
       }
@@ -820,6 +823,33 @@ function dropPin(latlng){
   checkPin.bringToFront();
 }
 function checkPoint(latlng, isMe){
+  const v = legalVerdict(latlng);
+  const box = document.getElementById('legal');
+  if (!box) return;
+
+  const where = isMe ? '📍 Dein Standort' : '📍 Gewählter Punkt';
+  let html = '<b>' + v.icon + ' ' + where + ': ' + v.head + '</b>' + v.sub;
+  const det = v.hits.map(function(h){
+    const p = h.p || {};
+    const bits = [];
+    if (p.figura) bits.push(p.figura);
+    if (p.area) bits.push(Math.round(p.area).toLocaleString('de-DE') + ' ha');
+    if (p.low !== null && p.low !== undefined && p.high) bits.push(p.low + '–' + p.high + ' ft');
+    return bits.length ? bits.join(' · ') : '';
+  }).filter(Boolean).slice(0, 1)[0];
+  if (det) html += '<small style="opacity:.88">Zone: ' + det + '</small>';
+  html += '<small>Max. 120 m · Menschenansammlungen meiden · ' +
+    '<a href="https://drones.enaire.es" target="_blank">ENAIRE live prüfen</a></small>';
+
+  box.className = 'legal on';
+  box.style.background = v.color;
+  box.innerHTML = html;
+
+  const bar = document.querySelector('.bar');
+  if (bar && bar.classList.contains('collapsed')) bar.classList.remove('collapsed');
+  dropPin(latlng);
+}
+function legalVerdict(latlng){
   const hits = [];
   LEGAL.forEach(function(c){
     const g = layers[c.key];
@@ -827,18 +857,16 @@ function checkPoint(latlng, isMe){
     let found = null;
     g.eachLayer(function(l){
       if (found) return;
-      if (l.feature && pointInFeature(latlng, l.feature)) found = featureName(l.feature.properties) || c.label;
+      if (l.feature && pointInFeature(latlng, l.feature)) {
+        const p = l.feature.properties || {};
+        found = {name: featureName(p) || c.label, p: p};
+      }
     });
-    if (found) hits.push({c: c, name: found});
+    if (found) hits.push({c: c, name: found.name, p: found.p});
   });
-
-  const box = document.getElementById('legal');
-  if (!box) return;
 
   const blockers = hits.filter(function(h){ return h.c.block; });
   const warns = hits.filter(function(h){ return !h.c.block; });
-  const where = isMe ? '📍 Dein Standort' : '📍 Gewählter Punkt';
-  let color, icon, head, sub;
 
   function describe(h){
     let n = h.name || '';
@@ -847,33 +875,23 @@ function checkPoint(latlng, isMe){
   }
 
   if (blockers.length) {
-    color = blockers[0].c.color;
-    icon = '⛔';
-    head = 'Hier nicht fliegen';
-    sub = blockers.slice(0, 2).map(describe).join('<br>') +
-      (blockers.length > 2 ? '<br>+' + (blockers.length - 2) + ' weitere' : '');
-  } else if (warns.length) {
-    color = warns[0].c.color;
-    icon = '⚠';
-    head = 'Vorsicht – vor dem Start klären';
-    sub = warns.slice(0, 2).map(describe).join('<br>') +
-      (warns.length > 2 ? '<br>+' + (warns.length - 2) + ' weitere' : '');
-  } else {
-    color = '#2e7d32';
-    icon = '✅';
-    head = 'Fliegen grundsätzlich möglich';
-    sub = 'Kein ENAIRE-Schutzgebiet an diesem Punkt';
+    return {
+      color: blockers[0].c.color, icon: '⛔', head: 'Hier nicht fliegen', hits: hits,
+      sub: blockers.slice(0, 2).map(describe).join('<br>') +
+        (blockers.length > 2 ? '<br>+' + (blockers.length - 2) + ' weitere' : '')
+    };
   }
-
-  box.className = 'legal on';
-  box.style.background = color;
-  box.innerHTML = '<b>' + icon + ' ' + where + ': ' + head + '</b>' + sub +
-    '<small>Max. 120 m · Menschenansammlungen meiden · ' +
-    '<a href="https://drones.enaire.es" target="_blank">ENAIRE live prüfen</a></small>';
-
-  const bar = document.querySelector('.bar');
-  if (bar && bar.classList.contains('collapsed')) bar.classList.remove('collapsed');
-  dropPin(latlng);
+  if (warns.length) {
+    return {
+      color: warns[0].c.color, icon: '⚠', head: 'Vorsicht – vor dem Start klären', hits: hits,
+      sub: warns.slice(0, 2).map(describe).join('<br>') +
+        (warns.length > 2 ? '<br>+' + (warns.length - 2) + ' weitere' : '')
+    };
+  }
+  return {
+    color: '#2e7d32', icon: '✅', head: 'Fliegen grundsätzlich möglich', hits: hits,
+    sub: 'Kein ENAIRE-Schutzgebiet an diesem Punkt'
+  };
 }
 map.on('click', function(e){ checkPoint(e.latlng, false); });
 
