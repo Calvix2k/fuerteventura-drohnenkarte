@@ -105,6 +105,7 @@
   .check input{margin:2px 0 0;accent-color:#0a7d3c;flex:0 0 auto}
   #chkreset{margin-top:5px;font-size:10px;padding:4px 7px;border:none;border-radius:6px;background:#e8eef3;cursor:pointer}
   .warrow{line-height:1;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+  .sunptr{font-size:16px;line-height:18px;text-align:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
   .credit{font-size:9.5px;color:#8a99a8;margin-top:6px;text-align:right}
   .credit a{color:#0a7d3c;text-decoration:none}
   .stand{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;color:#5b6b7a;margin:0 0 7px}
@@ -232,8 +233,9 @@ const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{max
 const sat  = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19, attribution:'Esri, Maxar'});
 const pnoa = L.tileLayer('https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&FORMAT=image/jpeg&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',{maxZoom:19, attribution:'&copy; IGN/CNIG PNOA'});
 const s2   = L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg',{maxZoom:15, attribution:'Sentinel-2 cloudless &copy; EOX'});
+const dark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',{maxZoom:19, attribution:'&copy; CARTO, &copy; OpenStreetMap'});
 topo.addTo(map);
-L.control.layers({'Topo':topo,'Satellit (Esri)':sat,'PNOA Orthofoto':pnoa,'Sentinel-2':s2}, null, {position:'topright'}).addTo(map);
+L.control.layers({'Topo':topo,'Satellit (Esri)':sat,'PNOA Orthofoto':pnoa,'Sentinel-2':s2,'Nacht (dunkel)':dark}, null, {position:'topright'}).addTo(map);
 L.control.scale({imperial:false}).addTo(map);
 
 const locate = L.control({position:'bottomright'});
@@ -266,8 +268,18 @@ map.on('locationerror', function(e){ alert('Standort nicht verfügbar: '+e.messa
 const legendBox = document.getElementById('legendbox');
 if (legendBox) {
   legendBox.innerHTML = '<div class="lgtitle">Legende &amp; Ebenen</div><div id="toggles"></div>' +
+    '<div id="offstat" style="font-size:10px;color:#a9bacb;margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,.12)"></div>' +
     '<div class="lgfoot">Alle Flächen sind offizielle ENAIRE-Hinweise, keine Freigabe. ' +
     'Vor jedem Start <a href="https://drones.enaire.es" target="_blank">ENAIRE Drones</a> live prüfen.</div>';
+}
+function showOfflineStat(){
+  const el = document.getElementById('offstat');
+  if (!el) return;
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem('fvOffline') || 'null'); } catch(e){}
+  if (!s) { el.textContent = 'Offline: noch nichts gespeichert'; return; }
+  const d = new Date(s.at).toLocaleDateString('de-DE', {day:'2-digit', month:'2-digit'});
+  el.innerHTML = '📦 Offline: <b>' + s.tiles + '</b> Kacheln · ' + s.mb + ' MB · ' + (s.src || '') + ' · ' + d;
 }
 const toggles = document.getElementById('toggles');
 const layers = {};
@@ -351,6 +363,7 @@ if (bLegend && legendBox) {
   bLegend.onclick = function(e){
     e.stopPropagation();
     legendBox.classList.toggle('open');
+    if (legendBox.classList.contains('open') && typeof showOfflineStat === 'function') showOfflineStat();
   };
   map.on('click', function(){ legendBox.classList.remove('open'); });
 }
@@ -413,6 +426,43 @@ function wxIcon(c){
 function fmtSun(d){
   return d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:'Atlantic/Canary'});
 }
+// ---- Reisezeitraum 5.–13. Januar ----
+async function buildTrip(){
+  const start = new Date(2027, 0, 5), end = new Date(2027, 0, 13);
+  const today = new Date();
+  const days = Math.round((start - today) / 86400000);
+  if (days > 15) {
+    return '<details class="sundet" id="trip"><summary>Reise 5.–13. Januar</summary>' +
+      '<div class="sunnote" style="color:#13202b;font-size:10.5px">' +
+      'Klima Januar in Corralejo: <b>21°</b> max · 15° min · Wasser <b>19 °C</b> · ' +
+      'Passat aus NO mit 20–30 km/h · 6–7 Sonnenstunden.<br>' +
+      'Die Vorhersage für die Reise erscheint hier automatisch ab ~22. Dezember.' +
+      '</div></details>';
+  }
+  try {
+    const y = start.getFullYear(), m = String(start.getMonth()+1).padStart(2,'0'), d = String(start.getDate()).padStart(2,'0');
+    const y2 = end.getFullYear(), m2 = String(end.getMonth()+1).padStart(2,'0'), d2 = String(end.getDate()).padStart(2,'0');
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + FC_LAT + '&longitude=' + FC_LON +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max' +
+      '&timezone=Atlantic%2FCanary&start_date=' + y + '-' + m + '-' + d + '&end_date=' + y2 + '-' + m2 + '-' + d2;
+    const r = await fetch(u); const j = await r.json(); const dd = j.daily;
+    if (!dd || !dd.time) throw new Error('keine Daten');
+    const names = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+    let rows = '';
+    for (let i = 0; i < dd.time.length; i++) {
+      const dt = new Date(dd.time[i] + 'T12:00:00');
+      const gust = Math.round(dd.wind_gusts_10m_max[i]);
+      const col = gust < 30 ? '#2e7d32' : (gust < 38 ? '#f9a825' : '#c62828');
+      rows += '<div class="fc-row"><b>' + names[dt.getDay()] + ' ' + String(dt.getDate()).padStart(2,'0') + '.01.</b>' +
+        '<span>' + wxIcon(dd.weather_code[i]) + ' ' + Math.round(dd.temperature_2m_max[i]) + '°/' + Math.round(dd.temperature_2m_min[i]) + '°</span>' +
+        '<span style="color:' + col + ';font-weight:700">💨 ' + gust + '</span></div>';
+    }
+    return '<details class="sundet" id="trip" open><summary>Reise 5.–13. Januar (Vorhersage)</summary>' + rows + '</details>';
+  } catch (e) {
+    return '';
+  }
+}
+
 function buildSun(){
   if (typeof SunCalc === 'undefined') return '';
   let rows = '';
@@ -500,6 +550,7 @@ async function updForecast(){
     }
     html += buildFlightWindow(j.hourly);
     html += buildSun();
+    html += await buildTrip();
     document.getElementById('fc').innerHTML = html;
   } catch(e) {
     document.getElementById('fc').textContent = 'Vorhersage nicht verfügbar';
@@ -1001,6 +1052,23 @@ function dropPin(latlng){
   }
   checkPin.bringToFront();
 }
+let sunLine = null, sunDot = null;
+function updateSunArrow(latlng){
+  if (typeof SunCalc === 'undefined') return;
+  const sp = SunCalc.getPosition(new Date(), latlng.lat, latlng.lng);
+  const az = (sp.azimuth * 180 / Math.PI + 180) % 360;
+  const rad = az * Math.PI / 180;
+  const dLat = (420 * Math.cos(rad)) / 111320;
+  const dLon = (420 * Math.sin(rad)) / (111320 * Math.cos(latlng.lat * Math.PI / 180));
+  const target = L.latLng(latlng.lat + dLat, latlng.lng + dLon);
+  if (!sunLine) {
+    sunLine = L.polyline([latlng, target], {color:'#f9a825', weight:3, opacity:.9, dashArray:'6 5'}).addTo(map);
+    sunDot = L.marker(target, {icon: L.divIcon({className:'', html:'<div class="sunptr">☀</div>', iconSize:[18,18], iconAnchor:[9,9]})}).addTo(map);
+  } else {
+    sunLine.setLatLngs([latlng, target]);
+    sunDot.setLatLng(target);
+  }
+}
 function checkPoint(latlng, isMe){
   const v = legalVerdict(latlng);
   const box = document.getElementById('legal');
@@ -1017,6 +1085,15 @@ function checkPoint(latlng, isMe){
     return bits.length ? bits.join(' · ') : '';
   }).filter(Boolean).slice(0, 1)[0];
   if (det) html += '<small style="opacity:.88">Zone: ' + det + '</small>';
+  if (typeof SunCalc !== 'undefined') {
+    const sp = SunCalc.getPosition(new Date(), latlng.lat, latlng.lng);
+    const az = (sp.azimuth * 180 / Math.PI + 180) % 360;
+    const alt = sp.altitude * 180 / Math.PI;
+    if (alt > 0) {
+      html += '<small style="opacity:.88">☀ Sonne aus ' + compass(az) + ' (' + Math.round(az) + '°) · ' +
+        Math.round(alt) + '° hoch · Schatten nach ' + compass((az + 180) % 360) + '</small>';
+    }
+  }
   html += '<small>Max. 120 m · Menschenansammlungen meiden · ' +
     '<a href="https://drones.enaire.es" target="_blank">ENAIRE live prüfen</a></small>';
 
@@ -1043,6 +1120,7 @@ function checkPoint(latlng, isMe){
   const bar = document.querySelector('.bar');
   if (bar && bar.classList.contains('collapsed')) bar.classList.remove('collapsed');
   dropPin(latlng);
+  updateSunArrow(latlng);
   if (bar && window.innerWidth <= 640) {
     setTimeout(function(){ bar.classList.add('collapsed'); }, 1500);
   }
@@ -1195,7 +1273,8 @@ const FV_BBOX = {s:27.96, w:-14.60, n:28.82, e:-13.66};
 const TILE_SRC = {
   topo: {url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', subs:['a','b','c'], max:12, par:2, gap:260},
   sat:  {url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', max:13, par:4, gap:100},
-  s2:   {url:'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', max:12, par:3, gap:150}
+  s2:   {url:'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', max:12, par:3, gap:150},
+  dark: {url:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png', subs:['a','b','c','d'], max:13, par:3, gap:150}
 };
 function tx(lon,z){ return Math.floor((lon+180)/360*Math.pow(2,z)); }
 function ty(lat,z){ const r=lat*Math.PI/180; return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)); }
@@ -1207,6 +1286,7 @@ function turl(def,z,x,y){
 function activeBase(){
   if (map.hasLayer(sat)) return 'sat';
   if (map.hasLayer(s2)) return 's2';
+  if (map.hasLayer(dark)) return 'dark';
   if (map.hasLayer(pnoa)) return null;
   return 'topo';
 }
@@ -1271,10 +1351,14 @@ async function saveOffline(){
   offRun = false;
   boffline.textContent = '✓ Offline';
   boffline.style.background = '#1565c0';
-  let mb = '';
+  let mb = '', mbNum = 0;
   try {
     const est = await navigator.storage.estimate();
-    mb = ' · ' + Math.round((est.usage||0)/1048576) + ' MB im Cache';
+    mbNum = Math.round((est.usage||0)/1048576);
+    mb = ' · ' + mbNum + ' MB im Cache';
+  } catch(e){}
+  try {
+    localStorage.setItem('fvOffline', JSON.stringify({tiles: total - fails, mb: mbNum, at: Date.now(), src: srcName}));
   } catch(e){}
   offShow(true, (offCancel ? 'Abgebrochen: ' : 'Fertig: ') + (total - fails) + ' Kacheln' + mb, 100);
   setTimeout(function(){ offShow(false); }, 5000);
