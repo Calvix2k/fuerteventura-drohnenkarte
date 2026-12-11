@@ -8,14 +8,25 @@ const MAP_URL = 'https://calvix2k.github.io/fuerteventura-drohnenkarte/';
 const GUST_LIMIT = 38;              // Mini 2 Grenze
 const LAT = 28.73, LON = -13.87;    // Corralejo
 
+async function http(url, opts, ms) {
+  const ctrl = new AbortController();
+  const id = setTimeout(function () { ctrl.abort(); }, ms || 20000);
+  try {
+    const o = Object.assign({}, opts || {});
+    o.signal = ctrl.signal;
+    o.headers = Object.assign({ 'User-Agent': 'fv-drohnenkarte/1.0' }, o.headers || {});
+    return await fetch(url, o);
+  } finally {
+    clearTimeout(id);
+  }
+}
+
 function nowLocal() {
   return new Date().toLocaleString('sv-SE', { timeZone: 'Atlantic/Canary' });
 }
 
 async function fetchWarnings() {
-  const r = await fetch('https://feeds.meteoalarm.org/api/v1/warnings/feeds-spain', {
-    headers: { 'User-Agent': 'fv-drohnenkarte/1.0' }
-  });
+  const r = await http('https://feeds.meteoalarm.org/api/v1/warnings/feeds-spain', {}, 25000);
   if (!r.ok) throw new Error('feed ' + r.status);
   const j = await r.json();
   const items = [];
@@ -52,13 +63,13 @@ async function fetchWarnings() {
 async function fetchWind() {
   const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
     '&hourly=wind_gusts_10m,precipitation&timezone=Atlantic%2FCanary&forecast_days=2';
-  const r = await fetch(u);
+  const r = await http(u, {}, 15000);
   if (!r.ok) throw new Error('wind ' + r.status);
   return r.json();
 }
 
 async function publish(title, body, priority, tags) {
-  const r = await fetch('https://ntfy.sh/' + TOPIC, {
+  const r = await http('https://ntfy.sh/' + TOPIC, {
     method: 'POST',
     headers: {
       'Title': title,
@@ -67,7 +78,7 @@ async function publish(title, body, priority, tags) {
       'Click': MAP_URL
     },
     body: body
-  });
+  }, 15000);
   console.log('ntfy:', r.status, title, (await r.text()).slice(0, 100));
 }
 
