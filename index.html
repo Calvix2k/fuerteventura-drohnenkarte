@@ -1233,11 +1233,9 @@ function checkPoint(latlng, isMe){
 
   const bar = document.querySelector('.bar');
   if (bar && bar.classList.contains('collapsed')) bar.classList.remove('collapsed');
+  if (bar) bar.scrollTop = 0;
   dropPin(latlng);
   updateSunArrow(latlng);
-  if (bar && window.innerWidth <= 640) {
-    setTimeout(function(){ bar.classList.add('collapsed'); }, 1500);
-  }
 }
 function legalVerdict(latlng){
   const hits = [];
