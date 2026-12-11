@@ -1,10 +1,16 @@
-// Holt AEMET/MeteoAlarm-Warnungen für Fuerteventura und schickt sie per ntfy.
+// Prüft AEMET-Warnungen und den Wind für Fuerteventura und schickt Push via ntfy.
 // Läuft alle 30 Minuten über GitHub Actions – ohne eigenen Server.
 const fs = require('fs');
 
 const TOPIC = process.env.NTFY_TOPIC;
 const STATE = 'state/warn.json';
 const MAP_URL = 'https://calvix2k.github.io/fuerteventura-drohnenkarte/';
+const GUST_LIMIT = 38;              // Mini 2 Grenze
+const LAT = 28.73, LON = -13.87;    // Corralejo
+
+function nowLocal() {
+  return new Date().toLocaleString('sv-SE', { timeZone: 'Atlantic/Canary' });
+}
 
 async function fetchWarnings() {
   const r = await fetch('https://feeds.meteoalarm.org/api/v1/warnings/feeds-spain', {
@@ -43,6 +49,14 @@ async function fetchWarnings() {
   });
 }
 
+async function fetchWind() {
+  const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
+    '&hourly=wind_gusts_10m,precipitation&timezone=Atlantic%2FCanary&forecast_days=2';
+  const r = await fetch(u);
+  if (!r.ok) throw new Error('wind ' + r.status);
+  return r.json();
+}
+
 async function publish(title, body, priority, tags) {
   const r = await fetch('https://ntfy.sh/' + TOPIC, {
     method: 'POST',
@@ -54,7 +68,13 @@ async function publish(title, body, priority, tags) {
     },
     body: body
   });
-  console.log('ntfy:', r.status, (await r.text()).slice(0, 120));
+  console.log('ntfy:', r.status, title, (await r.text()).slice(0, 100));
+}
+
+function score(gust, rain) {
+  if (gust >= GUST_LIMIT || rain >= 1) return 0;
+  if (gust >= 30 || rain >= 0.2) return 1;
+  return 2;
 }
 
 (async function main() {
@@ -68,37 +88,97 @@ async function publish(title, body, priority, tags) {
     return;
   }
 
-  const items = await fetchWarnings();
-  const sig = items.map(function (x) {
-    return [x.event, x.onset, x.severity].join('|');
-  }).sort().join(';');
+  let state = { sig: '', briefing: '', windAt: 0 };
+  try { Object.assign(state, JSON.parse(fs.readFileSync(STATE, 'utf8'))); } catch (e) {}
+  let dirty = false;
 
-  let prev = '';
+  // ---------- AEMET ----------
   try {
-    prev = JSON.parse(fs.readFileSync(STATE, 'utf8')).sig || '';
-  } catch (e) {}
-
-  if (sig === prev) {
-    console.log('unverändert (' + items.length + ' Warnungen)');
-    return;
+    const items = await fetchWarnings();
+    const sig = items.map(function (x) { return [x.event, x.onset, x.severity].join('|'); }).sort().join(';');
+    if (sig !== state.sig) {
+      if (items.length) {
+        const body = items.map(function (x) {
+          return x.event + ': ' + (x.headline || '') + ' (' + x.severity + ', bis ' + (x.expires || '?') + ')';
+        }).join('\n').slice(0, 900);
+        await publish('Wetterwarnung Fuerteventura', body,
+          items.some(function (x) { return /severe|extreme/i.test(x.severity); }) ? 'urgent' : 'high',
+          'warning,wind_face');
+      } else if (state.sig) {
+        await publish('Entwarnung Fuerteventura', 'Keine aktiven AEMET-Warnungen mehr.', 'default', 'white_check_mark');
+      }
+      state.sig = sig;
+      dirty = true;
+    }
+  } catch (e) {
+    console.log('AEMET: ' + e.message);
   }
 
-  if (items.length) {
-    const body = items.map(function (x) {
-      return x.event + ': ' + (x.headline || '') + ' (' + x.severity + ', bis ' + (x.expires || '?') + ')';
-    }).join('\n').slice(0, 900);
+  // ---------- Wind ----------
+  try {
+    const j = await fetchWind();
+    const h = j.hourly;
+    const local = nowLocal();
+    const nowKey = local.slice(0, 13).replace(' ', 'T');
+    const today = local.slice(0, 10);
+    let i0 = h.time.findIndex(function (t) { return t.slice(0, 13) >= nowKey; });
+    if (i0 < 0) i0 = 0;
 
-    await publish(
-      'Wetterwarnung Fuerteventura',
-      body,
-      items.some(function (x) { return /severe|extreme/i.test(x.severity); }) ? 'urgent' : 'high',
-      'warning,wind_face'
-    );
-  } else if (prev) {
-    await publish('Entwarnung Fuerteventura', 'Keine aktiven AEMET-Warnungen mehr.', 'default', 'white_check_mark');
+    const next3 = h.wind_gusts_10m.slice(i0, i0 + 3).map(Math.round);
+    const max3 = next3.length ? Math.max.apply(null, next3) : 0;
+
+    // Tagesfenster 06-20 Uhr
+    let bestStart = -1, bestLen = 0, runStart = -1, runLen = 0, maxDay = 0;
+    for (let i = 0; i < h.time.length; i++) {
+      const hh = parseInt(h.time[i].slice(11, 13), 10);
+      if (h.time[i].slice(0, 10) !== today || hh < 6 || hh > 20) continue;
+      const g = Math.round(h.wind_gusts_10m[i]);
+      const rain = Number(h.precipitation[i] || 0);
+      if (g > maxDay) maxDay = g;
+      if (score(g, rain) === 2) {
+        if (runStart < 0) { runStart = i; runLen = 0; }
+        runLen++;
+        if (runLen > bestLen) { bestLen = runLen; bestStart = runStart; }
+      } else {
+        runStart = -1; runLen = 0;
+      }
+    }
+
+    // Morgen-Briefing um 07 Uhr
+    const hour = parseInt(local.slice(11, 13), 10);
+    if (hour >= 7 && hour <= 9 && state.briefing !== today) {
+      let body;
+      if (bestLen >= 2) {
+        const a = h.time[bestStart].slice(11, 13);
+        const b = h.time[Math.min(bestStart + bestLen, h.time.length - 1)].slice(11, 13);
+        body = 'Böen heute bis ' + maxDay + ' km/h.\nBestes Fenster: ' + a + '–' + b + ' Uhr.';
+      } else {
+        body = 'Böen heute bis ' + maxDay + ' km/h.\nHeute kein gutes Flugfenster.';
+      }
+      await publish('Morgen-Check Fuerteventura', body + '\n' + MAP_URL, 'default', 'sunny');
+      state.briefing = today;
+      dirty = true;
+    }
+
+    // Böen-Warnung
+    if (max3 >= GUST_LIMIT && (Date.now() - (state.windAt || 0)) > 3 * 3600 * 1000) {
+      await publish('Starker Wind Fuerteventura',
+        'In den nächsten 3 Stunden Böen bis ' + max3 + ' km/h in Corralejo – über dem Mini-2-Limit von ' + GUST_LIMIT + ' km/h.\n' + MAP_URL,
+        'high', 'wind_face');
+      state.windAt = Date.now();
+      dirty = true;
+    }
+
+    console.log('Wind: max3=' + max3 + ' maxDay=' + maxDay + ' bestLen=' + bestLen);
+  } catch (e) {
+    console.log('Wind: ' + e.message);
   }
 
-  fs.mkdirSync('state', { recursive: true });
-  fs.writeFileSync(STATE, JSON.stringify({ sig: sig, at: new Date().toISOString(), count: items.length }, null, 2));
-  console.log('Status gespeichert, ' + items.length + ' Warnungen');
+  if (dirty) {
+    fs.mkdirSync('state', { recursive: true });
+    fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
+    console.log('Status gespeichert');
+  } else {
+    console.log('nichts zu tun');
+  }
 })();
