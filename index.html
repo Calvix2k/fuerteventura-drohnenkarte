@@ -840,16 +840,24 @@ function checkPoint(latlng, isMe){
   const where = isMe ? '📍 Dein Standort' : '📍 Gewählter Punkt';
   let color, icon, head, sub;
 
+  function describe(h){
+    let n = h.name || '';
+    if (n.length > 60) n = n.slice(0, 58) + '…';
+    return h.c.label + (n && n !== h.c.label ? ' (' + n + ')' : '');
+  }
+
   if (blockers.length) {
     color = blockers[0].c.color;
     icon = '⛔';
     head = 'Hier nicht fliegen';
-    sub = blockers.map(function(h){ return h.c.label + (h.name && h.name !== h.c.label ? ': ' + h.name : ''); }).join(' · ');
+    sub = blockers.slice(0, 2).map(describe).join('<br>') +
+      (blockers.length > 2 ? '<br>+' + (blockers.length - 2) + ' weitere' : '');
   } else if (warns.length) {
     color = warns[0].c.color;
     icon = '⚠';
     head = 'Vorsicht – vor dem Start klären';
-    sub = warns.map(function(h){ return h.c.label + (h.name && h.name !== h.c.label ? ': ' + h.name : ''); }).join(' · ');
+    sub = warns.slice(0, 2).map(describe).join('<br>') +
+      (warns.length > 2 ? '<br>+' + (warns.length - 2) + ' weitere' : '');
   } else {
     color = '#2e7d32';
     icon = '✅';
