@@ -929,6 +929,7 @@ function b64u(s){
 const balarm = document.getElementById('balarm');
 async function pushSync(){
   if (!balarm) return;
+  if (/\.github\.io$/i.test(location.hostname)) { balarm.style.display = 'none'; return; }
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
     balarm.textContent = '🔔 n/a'; balarm.disabled = true; return;
   }
