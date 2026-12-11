@@ -261,6 +261,7 @@ function buildLayer(g, data){
       h += '<div class="plinks"><a href="https://drones.enaire.es" target="_blank">ENAIRE live prüfen</a></div>';
       l.bindPopup(h);
       l.off('click', l._openPopup, l);
+      l.on('click', function(e){ checkPoint(e.latlng, false); });
       if (g.key !== 'aero' && g.key !== 'notam' && !nameIndex.some(function(x){ return x.name===nm && x.group===g.key; })) {
         nameIndex.push({name:nm, group:g.key});
       }
