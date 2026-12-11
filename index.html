@@ -467,7 +467,9 @@ function spotPopup(o,i){
   const accessHtml = o.access ? '<div class="access">🅿️ '+o.access+'</div>' : '';
   const windHtml = '<div class="spotwind" data-lat="'+o.lat+'" data-lon="'+o.lon+'">💨 Wind lädt …</div>';
   const swHtml = '<div class="spotwind12" data-lat="'+o.lat+'" data-lon="'+o.lon+'"></div>';
-  return '<b>'+(i+1)+'. '+o.name+'</b>'+o.desc+d+accessHtml+busHtml+windHtml+swHtml+
+  const v = legalVerdict(L.latLng(o.lat, o.lon));
+  const legalHtml = '<div class="lv" style="background:'+v.color+'"><b>'+v.icon+' '+v.head+'</b>'+v.sub+'</div>';
+  return legalHtml+'<b>'+(i+1)+'. '+o.name+'</b>'+o.desc+d+accessHtml+busHtml+windHtml+swHtml+
     '<div class="plinks"><a href="https://maps.apple.com/?daddr='+o.lat+','+o.lon+'&dirflg=w" target="_blank">Route · Apple Maps</a> &nbsp;·&nbsp; '+
     '<a href="https://www.google.com/maps/dir/?api=1&destination='+o.lat+','+o.lon+'&travelmode=walking" target="_blank">Route · Google</a></div>';
 }
@@ -477,6 +479,7 @@ spots.forEach((s,i)=>{
   const o = { lat:s[0], lon:s[1], name:s[2], desc:s[3], access:s[4], marker:m };
   spotObjs.push(o);
   m.bindPopup(function(){ return spotPopup(o,i); });
+  m.on('click', function(){ checkPoint(m.getLatLng(), false); });
 });
 
 const nextCtl = L.control({position:'bottomright'});
