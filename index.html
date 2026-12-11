@@ -467,10 +467,10 @@ const spots = [
   [28.527,-13.9911,'Hochebene bei Tefía','27 km · Bergpanorama am Rand von Betancuria, weite Täler. Nicht in den Park hineinfliegen.','Zugang: Straße nach Tefía, am Ortsrand parken.'],
   [28.3468,-14.1765,'Playa de Garcey','52 km · Steilküste und Wrack der American Star. Abgelegen, oft windig.','Zugang: Schotterpiste ab Garcey – nur geländegängig; E-Bike nur bis zum Anfang.'],
   [28.214,-14.218,'La Pared','67 km · Westküste mit Klippen und Wellen. Dorf meiden, draußen starten.','Zugang: am Ortsrand von La Pared; zu den Klippen zu Fuß.'],
-  [28.6875,-14.0105,'El Cotillo','13 km · Hafen, Lagunen und Playa del Castillo. Sonnenuntergang über den Klippen. ZEPA beginnt am Leuchtturm.','Zugang: Bus ab Corralejo oder FV-10; am Hafen parken.'],
+  [28.6875,-14.0105,'El Cotillo','13 km · Hafen, Lagunen und Playa del Castillo. Sonnenuntergang über den Klippen. Start außerhalb der Häuser, ZEPA beginnt am Leuchtturm.','Zugang: Bus ab Corralejo oder FV-10; am Hafen parken.'],
   [28.6986,-13.9209,'Calderón Hondo','6 km · Vulkankrater mit Rundblick über Lajares bis Lobos. Kraterrand – nicht in den Krater fliegen.','Zugang: FV-10 bis Lajares, Wanderparkplatz, 1,5 km zu Fuß.'],
   [28.2831,-14.1693,'Mirador de Sicasumbre','58 km · Aussichtspunkt an der FV-605, Blick über Pájara und die Westküste. Morgens am ruhigsten.','Zugang: Parkplatz direkt am Mirador an der FV-605.'],
-  [28.1687,-14.2252,'Playa de Sotavento','72 km · Die berühmte Lagune und der breite Sandstrand. Nur der Nordteil ist frei – Südteil liegt im ENP Jandía.','Zugang: FV-2 Richtung Costa Calma; Strandzugang beim Busbahnhof.'],
+  [28.1687,-14.2252,'Playa de Sotavento','72 km · Die berühmte Lagune und der breite Sandstrand. Costa Calma ist Bebauung – am Strand außerhalb starten; Südteil liegt im ENP Jandía.','Zugang: FV-2 Richtung Costa Calma; Strandzugang beim Busbahnhof.'],
   [28.055,-14.330,'Morro Jable','88 km · Leuchtturm und Playa del Matorral. Südlich des Leuchtturms beginnt das ENP – nördlich bleiben.','Zugang: Bus bis Morro Jable, Parken am Hafen.']
 ];
 const spotObjs = [];
@@ -824,6 +824,13 @@ const LEGAL = [
   {key:'rvf',   label:'Foto-Flugbeschränkung',    color:'#5c6bc0', icon:'ℹ', block:false, hint:'Einschränkung für Aufnahmen'},
   {key:'fiz',   label:'Luftraum EAC/FIZ',         color:'#1565c0', icon:'ℹ', block:false, hint:'Luftraum, Freigabe prüfen'}
 ];
+const TOWN_ZONE = {key:'town', label:'Bebautes Ortsgebiet', color:'#ef6c00', icon:'⚠', block:false, hint:'Außerhalb der Bebauung starten'};
+function distMeters(latlng, lat, lon){
+  const R = 6371000, t = Math.PI/180;
+  const dLat = (lat - latlng.lat) * t, dLon = (lon - latlng.lng) * t;
+  const s = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(latlng.lat*t)*Math.cos(lat*t)*Math.sin(dLon/2)*Math.sin(dLon/2);
+  return 2*R*Math.asin(Math.sqrt(s));
+}
 let checkPin = null;
 function pointInRing(pt, ring){
   let inside = false;
@@ -898,6 +905,16 @@ function legalVerdict(latlng){
     });
     if (found) hits.push({c: c, name: found.name, p: found.p});
   });
+
+  if (typeof towns !== 'undefined') {
+    for (let i = 0; i < towns.length; i++) {
+      const t = towns[i];
+      if (distMeters(latlng, t[1], t[2]) < t[3]) {
+        hits.push({c: TOWN_ZONE, name: t[0], p: {}});
+        break;
+      }
+    }
+  }
 
   const blockers = hits.filter(function(h){ return h.c.block; });
   const warns = hits.filter(function(h){ return !h.c.block; });
