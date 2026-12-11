@@ -306,7 +306,7 @@ jump.onchange = function(e){
   const grp = layers[z.group];
   if (!grp) return;
   grp.eachLayer(function(l){
-    if (l.feature && l.feature.properties && l.feature.properties.name === z.name) {
+    if (l.feature && l.feature.properties && zoneName(l.feature.properties) === z.name) {
       map.flyTo(l.getBounds().getCenter(), 13, {duration: 0.8});
       l.openPopup();
     }
