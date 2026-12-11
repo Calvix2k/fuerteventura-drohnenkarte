@@ -63,6 +63,11 @@ async function publish(title, body, priority, tags) {
     process.exit(1);
   }
 
+  if (process.env.TEST === 'true') {
+    await publish('Testwarnung Fuerteventura', 'Wenn du das siehst, funktioniert der Alarm.', 'default', 'test_tube');
+    return;
+  }
+
   const items = await fetchWarnings();
   const sig = items.map(function (x) {
     return [x.event, x.onset, x.severity].join('|');
