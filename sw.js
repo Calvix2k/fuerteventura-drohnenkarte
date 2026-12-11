@@ -1,5 +1,5 @@
 const CACHE = 'fv-map-v4';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png',
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './free.png',
   './vendor/leaflet.js', './vendor/leaflet.css', './vendor/suncalc.js', './vendor/images/layers.png', './vendor/images/marker-icon.png'];
 
 self.addEventListener('install', function(e){
