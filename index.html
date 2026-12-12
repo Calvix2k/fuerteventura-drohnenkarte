@@ -63,6 +63,10 @@
   .routebox .rtitle{font-size:12px;font-weight:700;margin-bottom:6px;color:#13202b}
   .routebox a{display:block;padding:9px 11px;margin:5px 0;border-radius:10px;background:#f1f5f8;color:#13202b;text-decoration:none;font-size:12.5px;font-weight:600}
   .routebox a:hover{background:#e6f0ea}
+  .routebox .planrow{display:flex;gap:6px;margin:6px 0}
+  .routebox .planrow button{flex:1;padding:8px;border:none;border-radius:9px;background:#eef2f5;color:#13202b;font-size:12px;font-weight:600;cursor:pointer}
+  .routebox .planrow button:hover{background:#e2e9ef}
+  .planpt{background:#ff6d00;color:#fff;border:2px solid #fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.5)}
   .legendbox .chk{color:#dce7f0;font-size:12px;margin:5px 0}
   .legendbox .chk:hover{color:#fff}
   .legendbox .lgtitle{position:sticky;top:0;background:rgba(15,23,32,.97);padding-bottom:4px;z-index:1}
@@ -184,6 +188,7 @@
     <button id="bshare" class="wbtn alt">Teilen</button>
     <button id="balarm" class="wbtn alt">🔔 Alarm</button>
     <button id="broute" class="wbtn alt">Route</button>
+    <button id="bplan" class="wbtn alt">Planen</button>
   </div>
   <div class="stand"><span id="stand">ENAIRE: Snapshot 12/2026</span><button id="refresh" class="refresh" title="ENAIRE jetzt aktualisieren">↻</button></div>
   <div id="fc" class="fc">Vorhersage lädt …</div>
@@ -247,6 +252,15 @@
   <a id="rtransit" target="_blank" rel="noopener">🚌 Google Maps · Bus</a>
   <a id="rtiadhe" target="_blank" rel="noopener">🚌 Tiadhe · Fahrpläne</a>
 </div>
+<div id="planbox" class="routebox">
+  <div class="rtitle">Route planen</div>
+  <div id="plansum" style="font-size:11.5px;color:#5b6b7a;margin:2px 0 8px">Karte antippen oder einen Spot wählen</div>
+  <div class="planrow">
+    <button id="planclear">Zurücksetzen</button>
+    <button id="plandone">Fertig</button>
+  </div>
+  <a id="plangoogle" target="_blank" rel="noopener" style="display:none">🚲 In Google Maps öffnen</a>
+</div>
 <div id="modal" class="modal">
   <div class="minner">
     <button id="mclose" class="mclose" title="Schließen">×</button>
@@ -276,13 +290,14 @@ const esriRoads = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/servi
 const esriLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Esri'});
 const esriRef = L.layerGroup([esriRoads, esriLabels]);
 const hikes = L.tileLayer('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png', {maxZoom:18, attribution:'Wanderwege &copy; Waymarked Trails, OSM'});
+const bikes = L.tileLayer('https://tile.waymarkedtrails.org/cycling/{z}/{x}/{y}.png', {maxZoom:18, attribution:'Radwege &copy; Waymarked Trails, OSM'});
 
 sat.addTo(map);
 esriRef.addTo(map);
 hikes.addTo(map);
 L.control.layers(
   {'Karte': voyager, 'Gelände (Topo)': topo, 'Satellit (Esri)': sat, 'PNOA Orthofoto': pnoa, 'Sentinel-2': s2, 'Nacht (dunkel)': dark},
-  {'Straßen & Ortsnamen (Esri)': esriRef, 'Wanderrouten': hikes},
+  {'Straßen & Ortsnamen (Esri)': esriRef, 'Wanderrouten': hikes, 'Radwege': bikes},
   {position:'topright'}
 ).addTo(map);
 
@@ -1364,7 +1379,10 @@ function legalVerdict(latlng){
     sub: 'Kein ENAIRE-Schutzgebiet an diesem Punkt'
   };
 }
-map.on('click', function(e){ checkPoint(e.latlng, false); });
+map.on('click', function(e){
+  if (planMode) { addPlanPoint(e.latlng); return; }
+  checkPoint(e.latlng, false);
+});
 
 // ---- Teilen ----
 const bshare = document.getElementById('bshare');
@@ -1400,6 +1418,87 @@ function openRoute(){
 }
 if (broute) broute.onclick = function(e){ e.stopPropagation(); openRoute(); };
 map.on('click', function(){ if (routeBox) routeBox.classList.remove('on'); });
+
+// ---- Routenplaner ----
+const planBox = document.getElementById('planbox');
+const plansum = document.getElementById('plansum');
+const plangoogle = document.getElementById('plangoogle');
+let planMode = false, planPts = [], planMarks = [], planLine = null;
+
+function planMarker(n, ll){
+  return L.marker(ll, {icon: L.divIcon({className:'', html:'<div class="planpt">' + n + '</div>', iconSize:[22,22], iconAnchor:[11,11]})}).addTo(map);
+}
+
+function updatePlanSummary(dist){
+  const n = planPts.length;
+  if (!plansum) return;
+  if (n < 2) {
+    plansum.textContent = n === 1 ? 'Erster Punkt gesetzt – weiter antippen' : 'Karte antippen oder einen Spot wählen';
+    if (plangoogle) plangoogle.style.display = 'none';
+    return;
+  }
+  const km = dist / 1000;
+  const mins = Math.round(km / 18 * 60);
+  plansum.innerHTML = '<b>' + n + ' Punkte · ' + km.toFixed(1).replace('.', ',') + ' km</b> · ~' +
+    Math.floor(mins / 60) + ' h ' + String(mins % 60).padStart(2, '0') + ' min (E-Bike)';
+}
+
+async function updatePlan(){
+  if (planLine) { map.removeLayer(planLine); planLine = null; }
+  if (planPts.length < 2) { updatePlanSummary(0); return; }
+  let dist = 0;
+  try {
+    const coords = planPts.map(function(p){ return p.lng.toFixed(6) + ',' + p.lat.toFixed(6); }).join(';');
+    const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + coords + '?overview=full&geometries=geojson');
+    const j = await r.json();
+    if (j.code !== 'Ok' || !j.routes || !j.routes[0]) throw new Error('no route');
+    dist = j.routes[0].distance;
+    planLine = L.geoJSON(j.routes[0].geometry, {style:{color:'#ff6d00', weight:5, opacity:.9}}).addTo(map);
+  } catch (e) {
+    for (let i = 1; i < planPts.length; i++) dist += planPts[i-1].distanceTo(planPts[i]);
+    dist = dist * 1.25;
+    planLine = L.polyline(planPts, {color:'#1565c0', weight:4, opacity:.85, dashArray:'7 6'}).addTo(map);
+  }
+  updatePlanSummary(dist);
+  if (plangoogle && planPts.length >= 2) {
+    const o = planPts[0], d = planPts[planPts.length - 1];
+    const mid = planPts.slice(1, -1).slice(0, 8).map(function(p){ return p.lat.toFixed(5) + ',' + p.lng.toFixed(5); }).join('|');
+    plangoogle.href = 'https://www.google.com/maps/dir/?api=1&origin=' + o.lat.toFixed(5) + ',' + o.lng.toFixed(5) +
+      '&destination=' + d.lat.toFixed(5) + ',' + d.lng.toFixed(5) +
+      (mid ? '&waypoints=' + encodeURIComponent(mid) : '') + '&travelmode=bicycling';
+    plangoogle.style.display = 'block';
+  }
+}
+
+function addPlanPoint(ll){
+  planPts.push(L.latLng(ll));
+  planMarks.push(planMarker(planPts.length, ll));
+  updatePlan();
+}
+
+function clearPlan(){
+  planMarks.forEach(function(m){ map.removeLayer(m); });
+  planMarks = [];
+  if (planLine) { map.removeLayer(planLine); planLine = null; }
+  planPts = [];
+  updatePlanSummary(0);
+  if (plangoogle) plangoogle.style.display = 'none';
+}
+
+function togglePlan(){
+  planMode = !planMode;
+  const b = document.getElementById('bplan');
+  if (b) { b.style.background = planMode ? '#c62828' : '#1565c0'; b.textContent = planMode ? 'Planen …' : 'Planen'; }
+  if (planBox) planBox.classList.toggle('on', planMode);
+  if (!planMode && planBox) planBox.classList.remove('on');
+}
+
+const bplanEl = document.getElementById('bplan');
+if (bplanEl) bplanEl.onclick = function(e){ e.stopPropagation(); togglePlan(); };
+const planclearEl = document.getElementById('planclear');
+if (planclearEl) planclearEl.onclick = function(e){ e.stopPropagation(); clearPlan(); };
+const plandoneEl = document.getElementById('plandone');
+if (plandoneEl) plandoneEl.onclick = function(e){ e.stopPropagation(); togglePlan(); };
 
 // ---- Ortssuche ----
 const qEl = document.getElementById('q');
@@ -1461,6 +1560,7 @@ if (spotsel) {
     const i = parseInt(spotsel.value, 10);
     if (isNaN(i) || !spotObjs[i]) return;
     const o = spotObjs[i];
+    if (typeof planMode !== 'undefined' && planMode) { addPlanPoint([o.lat, o.lon]); spotsel.value = ''; return; }
     map.flyTo([o.lat, o.lon], 14, {duration: 0.8});
     setTimeout(function(){ o.marker.openPopup(); }, 900);
   });
