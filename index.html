@@ -67,6 +67,9 @@
   .routebox .planrow button{flex:1;padding:8px;border:none;border-radius:9px;background:#eef2f5;color:#13202b;font-size:12px;font-weight:600;cursor:pointer}
   .routebox .planrow button:hover{background:#e2e9ef}
   .planpt{background:#ff6d00;color:#fff;border:2px solid #fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+  .planmodes{display:flex;gap:4px;margin:2px 0 8px}
+  .planmodes button{flex:1;padding:7px 2px;border:none;border-radius:9px;background:#eef2f5;color:#13202b;font-size:11px;font-weight:600;cursor:pointer}
+  .planmodes button.on{background:#0a7d3c;color:#fff}
   .legendbox .chk{color:#dce7f0;font-size:12px;margin:5px 0}
   .legendbox .chk:hover{color:#fff}
   .legendbox .lgtitle{position:sticky;top:0;background:rgba(15,23,32,.97);padding-bottom:4px;z-index:1}
@@ -254,12 +257,18 @@
 </div>
 <div id="planbox" class="routebox">
   <div class="rtitle">Route planen</div>
-  <div id="plansum" style="font-size:11.5px;color:#5b6b7a;margin:2px 0 8px">Karte antippen oder einen Spot wählen</div>
+  <div class="planmodes">
+    <button data-m="car" class="on">🚗 Auto</button>
+    <button data-m="bike">🚲 Rad</button>
+    <button data-m="bus">🚌 Bus</button>
+    <button data-m="foot">🚶 Fuß</button>
+  </div>
+  <div id="plansum" style="font-size:11.5px;color:#5b6b7a;margin:2px 0 8px">Karte oder Spot antippen</div>
   <div class="planrow">
     <button id="planclear">Zurücksetzen</button>
     <button id="plandone">Fertig</button>
   </div>
-  <a id="plangoogle" target="_blank" rel="noopener" style="display:none">🚲 In Google Maps öffnen</a>
+  <a id="plangoogle" target="_blank" rel="noopener" style="display:none">In Google Maps öffnen</a>
 </div>
 <div id="modal" class="modal">
   <div class="minner">
@@ -717,7 +726,13 @@ const sightLayer = L.layerGroup().addTo(map);
 sights.forEach(function(s){
   const icon = L.divIcon({className:'', html:'<div class="sight">' + s[3] + '</div>', iconSize:[26,26], iconAnchor:[13,13]});
   const m = L.marker([s[0], s[1]], {icon: icon}).addTo(sightLayer);
-  m.on('click', function(){ lastPoint = L.latLng(s[0], s[1]); });
+  m.on('click', function(){
+    lastPoint = L.latLng(s[0], s[1]);
+    if (typeof planMode !== 'undefined' && planMode) {
+      addPlanPoint([s[0], s[1]]);
+      setTimeout(function(){ m.closePopup(); }, 0);
+    }
+  });
   m.bindPopup('<b>' + s[2] + '</b>' + s[4] +
     '<div class="plinks"><a href="https://www.google.com/maps/search/?api=1&query=' + s[0] + ',' + s[1] + '" target="_blank">Route · Google</a></div>');
 });function distKm(a,b){
@@ -756,7 +771,14 @@ spots.forEach((s,i)=>{
   const o = { lat:s[0], lon:s[1], name:s[2], desc:s[3], access:s[4], marker:m };
   spotObjs.push(o);
   m.bindPopup(function(){ return spotPopup(o,i); });
-  m.on('click', function(){ checkPoint(m.getLatLng(), false); });
+  m.on('click', function(){
+    if (typeof planMode !== 'undefined' && planMode) {
+      addPlanPoint(m.getLatLng());
+      setTimeout(function(){ m.closePopup(); }, 0);
+      return;
+    }
+    checkPoint(m.getLatLng(), false);
+  });
 });
 
 const nextCtl = L.control({position:'bottomright'});
@@ -1423,52 +1445,99 @@ map.on('click', function(){ if (routeBox) routeBox.classList.remove('on'); });
 const planBox = document.getElementById('planbox');
 const plansum = document.getElementById('plansum');
 const plangoogle = document.getElementById('plangoogle');
-let planMode = false, planPts = [], planMarks = [], planLine = null;
+let planMode = false, planPts = [], planMarks = [], planLine = null, planType = 'car';
+const PLAN_PROFILES = {car:'car-eco', bike:'trekking', foot:'hiking-beta'};
+const PLAN_NAMES = {car:'Auto', bike:'Rad', bus:'Bus', foot:'Fuß'};
 
 function planMarker(n, ll){
   return L.marker(ll, {icon: L.divIcon({className:'', html:'<div class="planpt">' + n + '</div>', iconSize:[22,22], iconAnchor:[11,11]})}).addTo(map);
 }
 
-function updatePlanSummary(dist){
+function fmtDur(sec){
+  const m = Math.round(sec / 60);
+  return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
+}
+
+function updatePlanSummary(dist, sec){
   const n = planPts.length;
   if (!plansum) return;
   if (n < 2) {
-    plansum.textContent = n === 1 ? 'Erster Punkt gesetzt – weiter antippen' : 'Karte antippen oder einen Spot wählen';
+    plansum.textContent = n === 1 ? 'Erster Punkt gesetzt – weiter antippen' : 'Karte oder Spot antippen';
     if (plangoogle) plangoogle.style.display = 'none';
     return;
   }
-  const km = dist / 1000;
-  const mins = Math.round(km / 18 * 60);
-  plansum.innerHTML = '<b>' + n + ' Punkte · ' + km.toFixed(1).replace('.', ',') + ' km</b> · ~' +
-    Math.floor(mins / 60) + ' h ' + String(mins % 60).padStart(2, '0') + ' min (E-Bike)';
+  if (planType === 'bus') {
+    plansum.innerHTML = '<b>' + n + ' Punkte</b> · Bus: Verbindung in Google Maps prüfen';
+    return;
+  }
+  const km = (dist / 1000).toFixed(1).replace('.', ',');
+  plansum.innerHTML = '<b>' + n + ' Punkte · ' + km + ' km</b> · ' + fmtDur(sec) + ' (' + PLAN_NAMES[planType] + ')';
+}
+
+function setGoogleLink(mode){
+  if (!plangoogle || planPts.length < 2) { if (plangoogle) plangoogle.style.display = 'none'; return; }
+  const o = planPts[0], d = planPts[planPts.length - 1];
+  const mid = planPts.slice(1, -1).slice(0, 8).map(function(p){ return p.lat.toFixed(5) + ',' + p.lng.toFixed(5); }).join('|');
+  plangoogle.href = 'https://www.google.com/maps/dir/?api=1&origin=' + o.lat.toFixed(5) + ',' + o.lng.toFixed(5) +
+    '&destination=' + d.lat.toFixed(5) + ',' + d.lng.toFixed(5) +
+    (mid ? '&waypoints=' + encodeURIComponent(mid) : '') + '&travelmode=' + mode;
+  plangoogle.textContent = 'In Google Maps öffnen (' + PLAN_NAMES[planType] + ')';
+  plangoogle.style.display = 'block';
 }
 
 async function updatePlan(){
   if (planLine) { map.removeLayer(planLine); planLine = null; }
-  if (planPts.length < 2) { updatePlanSummary(0); return; }
-  let dist = 0;
+  if (planPts.length < 2) { updatePlanSummary(0, 0); return; }
+
+  if (planType === 'bus') {
+    updatePlanSummary(0, 0);
+    setGoogleLink('transit');
+    return;
+  }
+
+  const coordsSemi = planPts.map(function(p){ return p.lng.toFixed(6) + ',' + p.lat.toFixed(6); }).join(';');
+  const coordsPipe = planPts.map(function(p){ return p.lng.toFixed(6) + ',' + p.lat.toFixed(6); }).join('|');
+  let dist = 0, sec = 0, geom = null;
+
   try {
-    const coords = planPts.map(function(p){ return p.lng.toFixed(6) + ',' + p.lat.toFixed(6); }).join(';');
-    const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + coords + '?overview=full&geometries=geojson');
-    const j = await r.json();
-    if (j.code !== 'Ok' || !j.routes || !j.routes[0]) throw new Error('no route');
-    dist = j.routes[0].distance;
-    planLine = L.geoJSON(j.routes[0].geometry, {style:{color:'#ff6d00', weight:5, opacity:.9}}).addTo(map);
+    if (planType === 'car') {
+      const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + coordsSemi + '?overview=full&geometries=geojson');
+      const j = await r.json();
+      if (!j.routes || !j.routes[0]) throw new Error('no route');
+      dist = j.routes[0].distance;
+      sec = j.routes[0].duration;
+      geom = j.routes[0].geometry;
+    } else {
+      const prof = PLAN_PROFILES[planType];
+      const r = await fetch('https://brouter.de/brouter?lonlats=' + coordsPipe + '&profile=' + prof + '&alternativeidx=0&format=geojson');
+      const j = await r.json();
+      if (!j.features || !j.features[0]) throw new Error('no route');
+      const f = j.features[0];
+      dist = Number(f.properties['track-length']);
+      sec = Number(f.properties['total-time']);
+      geom = f.geometry;
+    }
+    planLine = L.geoJSON(geom, {style:{color:'#ff6d00', weight:5, opacity:.9}}).addTo(map);
+    updatePlanSummary(dist, sec);
   } catch (e) {
-    for (let i = 1; i < planPts.length; i++) dist += planPts[i-1].distanceTo(planPts[i]);
-    dist = dist * 1.25;
-    planLine = L.polyline(planPts, {color:'#1565c0', weight:4, opacity:.85, dashArray:'7 6'}).addTo(map);
+    let d = 0;
+    for (let i = 1; i < planPts.length; i++) d += planPts[i-1].distanceTo(planPts[i]);
+    d = d * 1.25;
+    planLine = L.polyline(planPts, {color:'#ff6d00', weight:5, opacity:.9, dashArray:'7 6'}).addTo(map);
+    const speed = planType === 'car' ? 45 : (planType === 'bike' ? 18 : 4.5);
+    updatePlanSummary(d, d / 1000 / speed * 3600);
   }
-  updatePlanSummary(dist);
-  if (plangoogle && planPts.length >= 2) {
-    const o = planPts[0], d = planPts[planPts.length - 1];
-    const mid = planPts.slice(1, -1).slice(0, 8).map(function(p){ return p.lat.toFixed(5) + ',' + p.lng.toFixed(5); }).join('|');
-    plangoogle.href = 'https://www.google.com/maps/dir/?api=1&origin=' + o.lat.toFixed(5) + ',' + o.lng.toFixed(5) +
-      '&destination=' + d.lat.toFixed(5) + ',' + d.lng.toFixed(5) +
-      (mid ? '&waypoints=' + encodeURIComponent(mid) : '') + '&travelmode=bicycling';
-    plangoogle.style.display = 'block';
-  }
+  setGoogleLink(planType === 'car' ? 'driving' : (planType === 'bike' ? 'bicycling' : 'walking'));
 }
+
+document.querySelectorAll('.planmodes button').forEach(function(b){
+  b.onclick = function(e){
+    e.stopPropagation();
+    planType = b.dataset.m;
+    document.querySelectorAll('.planmodes button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    updatePlan();
+  };
+});
 
 function addPlanPoint(ll){
   planPts.push(L.latLng(ll));
@@ -1481,7 +1550,7 @@ function clearPlan(){
   planMarks = [];
   if (planLine) { map.removeLayer(planLine); planLine = null; }
   planPts = [];
-  updatePlanSummary(0);
+  updatePlanSummary(0, 0);
   if (plangoogle) plangoogle.style.display = 'none';
 }
 
@@ -1489,6 +1558,7 @@ function togglePlan(){
   planMode = !planMode;
   const b = document.getElementById('bplan');
   if (b) { b.style.background = planMode ? '#c62828' : '#1565c0'; b.textContent = planMode ? 'Planen …' : 'Planen'; }
+  document.getElementById('map').style.cursor = planMode ? 'crosshair' : '';
   if (planBox) planBox.classList.toggle('on', planMode);
   if (!planMode && planBox) planBox.classList.remove('on');
 }
