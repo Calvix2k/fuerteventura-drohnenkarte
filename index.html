@@ -58,6 +58,11 @@
   .lg i{width:11px;height:11px;border-radius:3px;flex:0 0 11px;margin-top:3px;border:1px solid rgba(255,255,255,.35)}
   .legendbox .lgfoot{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.15);font-size:10px;color:#a9bacb;line-height:1.45}
   .legendbox a{color:#7fd1ff}
+  .routebox{position:fixed;z-index:4000;left:50%;transform:translateX(-50%);bottom:92px;background:#fff;border-radius:14px;box-shadow:0 18px 44px rgba(15,32,45,.32);padding:12px 14px;display:none;width:min(330px,calc(100% - 28px))}
+  .routebox.on{display:block}
+  .routebox .rtitle{font-size:12px;font-weight:700;margin-bottom:6px;color:#13202b}
+  .routebox a{display:block;padding:9px 11px;margin:5px 0;border-radius:10px;background:#f1f5f8;color:#13202b;text-decoration:none;font-size:12.5px;font-weight:600}
+  .routebox a:hover{background:#e6f0ea}
   .legendbox .chk{color:#dce7f0;font-size:12px;margin:5px 0}
   .legendbox .chk:hover{color:#fff}
   .legendbox .lgtitle{position:sticky;top:0;background:rgba(15,23,32,.97);padding-bottom:4px;z-index:1}
@@ -178,6 +183,7 @@
     <button id="boffline" class="wbtn alt">Offline</button>
     <button id="bshare" class="wbtn alt">Teilen</button>
     <button id="balarm" class="wbtn alt">🔔 Alarm</button>
+    <button id="broute" class="wbtn alt">Route</button>
   </div>
   <div class="stand"><span id="stand">ENAIRE: Snapshot 12/2026</span><button id="refresh" class="refresh" title="ENAIRE jetzt aktualisieren">↻</button></div>
   <div id="fc" class="fc">Vorhersage lädt …</div>
@@ -234,6 +240,13 @@
 <div id="legendbox" class="legendbox"></div>
 <a id="gmaps" class="gmaps" target="_blank" rel="noopener">Ausschnitt in Google Maps öffnen</a>
 <div id="offbar"><span id="offtxt">Offline-Speicher</span><div id="offprog"><i></i></div></div>
+<div id="routebox" class="routebox">
+  <div class="rtitle">Route zu <span id="rdest">…</span></div>
+  <a id="rapple" target="_blank" rel="noopener">🚶 Apple Maps · zu Fuß</a>
+  <a id="rgoogle" target="_blank" rel="noopener">🚶 Google Maps · zu Fuß</a>
+  <a id="rtransit" target="_blank" rel="noopener">🚌 Google Maps · Bus</a>
+  <a id="rtiadhe" target="_blank" rel="noopener">🚌 Tiadhe · Fahrpläne</a>
+</div>
 <div id="modal" class="modal">
   <div class="minner">
     <button id="mclose" class="mclose" title="Schließen">×</button>
@@ -685,6 +698,7 @@ const sightLayer = L.layerGroup().addTo(map);
 sights.forEach(function(s){
   const icon = L.divIcon({className:'', html:'<div class="sight">' + s[3] + '</div>', iconSize:[26,26], iconAnchor:[13,13]});
   const m = L.marker([s[0], s[1]], {icon: icon}).addTo(sightLayer);
+  m.on('click', function(){ lastPoint = L.latLng(s[0], s[1]); });
   m.bindPopup('<b>' + s[2] + '</b>' + s[4] +
     '<div class="plinks"><a href="https://www.google.com/maps/search/?api=1&query=' + s[0] + ',' + s[1] + '" target="_blank">Route · Google</a></div>');
 });function distKm(a,b){
@@ -714,7 +728,8 @@ function spotPopup(o,i){
   const legalHtml = '<div class="lv" style="background:'+v.color+'"><b>'+v.icon+' '+v.head+'</b>'+v.sub+'</div>';
   return legalHtml+'<b>'+(i+1)+'. '+o.name+'</b>'+o.desc+d+accessHtml+busHtml+windHtml+swHtml+
     '<div class="plinks"><a href="https://maps.apple.com/?daddr='+o.lat+','+o.lon+'&dirflg=w" target="_blank">Route · Apple Maps</a> &nbsp;·&nbsp; '+
-    '<a href="https://www.google.com/maps/dir/?api=1&destination='+o.lat+','+o.lon+'&travelmode=walking" target="_blank">Route · Google</a></div>';
+    '<a href="https://www.google.com/maps/dir/?api=1&destination='+o.lat+','+o.lon+'&travelmode=walking" target="_blank">Route · Google</a>'+
+    ' &nbsp;·&nbsp; <a href="https://www.google.com/maps/dir/?api=1&destination='+o.lat+','+o.lon+'&travelmode=transit" target="_blank">Bus</a></div>';
 }
 spots.forEach((s,i)=>{
   const icon = L.divIcon({className:'', html:'<div class="spot">'+(i+1)+'</div>', iconSize:[24,24], iconAnchor:[12,12]});
@@ -1180,7 +1195,7 @@ function distMeters(latlng, lat, lon){
   const s = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(latlng.lat*t)*Math.cos(lat*t)*Math.sin(dLon/2)*Math.sin(dLon/2);
   return 2*R*Math.asin(Math.sqrt(s));
 }
-let checkPin = null, elevToken = 0;
+let checkPin = null, elevToken = 0, lastPoint = null;
 function pointInRing(pt, ring){
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -1230,6 +1245,7 @@ function updateSunArrow(latlng){
   }
 }
 function checkPoint(latlng, isMe){
+  lastPoint = latlng;
   const v = legalVerdict(latlng);
   const box = document.getElementById('legal');
   if (!box) return;
@@ -1358,6 +1374,28 @@ if (bshare) bshare.onclick = async function(){
     setTimeout(function(){ bshare.textContent = 'Teilen'; }, 1800);
   } catch (e) { prompt('Link kopieren:', url); }
 };
+
+// ---- Route ----
+const routeBox = document.getElementById('routebox');
+const broute = document.getElementById('broute');
+function openRoute(){
+  if (!routeBox) return;
+  const p = lastPoint || map.getCenter();
+  const lat = p.lat.toFixed(5), lon = p.lng.toFixed(5);
+  const dest = document.getElementById('rdest');
+  if (dest) dest.textContent = lastPoint ? 'gewählten Punkt' : 'Kartenmitte';
+  const a1 = document.getElementById('rapple');
+  const a2 = document.getElementById('rgoogle');
+  const a3 = document.getElementById('rtransit');
+  const a4 = document.getElementById('rtiadhe');
+  if (a1) a1.href = 'https://maps.apple.com/?daddr=' + lat + ',' + lon + '&dirflg=w';
+  if (a2) a2.href = 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lon + '&travelmode=walking';
+  if (a3) a3.href = 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lon + '&travelmode=transit';
+  if (a4) a4.href = 'https://www.tiadhe.com/todas-las-rutas/';
+  routeBox.classList.toggle('on');
+}
+if (broute) broute.onclick = function(e){ e.stopPropagation(); openRoute(); };
+map.on('click', function(){ if (routeBox) routeBox.classList.remove('on'); });
 
 // ---- Ortssuche ----
 const qEl = document.getElementById('q');
