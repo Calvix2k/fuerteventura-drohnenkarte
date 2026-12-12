@@ -1,4 +1,4 @@
-const CACHE = 'fv-map-v4';
+const CACHE = 'fv-map-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './free.png',
   './vendor/leaflet.js', './vendor/leaflet.css', './vendor/suncalc.js', './vendor/images/layers.png', './vendor/images/marker-icon.png'];
 
@@ -28,6 +28,13 @@ self.addEventListener('fetch', function(e){
           return resp;
         }).catch(function(){ return r; });
       });
+    }));
+  } else if (/open-meteo\.com$/.test(u.hostname)) {
+    e.respondWith(caches.open(CACHE).then(function(c){
+      return fetch(e.request).then(function(resp){
+        if (resp && resp.ok) c.put(e.request, resp.clone());
+        return resp;
+      }).catch(function(){ return c.match(e.request); });
     }));
   } else if (u.origin === location.origin) {
     e.respondWith(fetch(e.request).then(function(resp){

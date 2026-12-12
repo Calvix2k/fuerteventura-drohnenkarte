@@ -89,6 +89,8 @@
   .nowbox{font-size:11px;line-height:1.35;border-radius:9px;padding:7px 9px;margin:6px 0 0;color:#fff;background:#546e7a;box-shadow:0 2px 8px rgba(0,0,0,.18)}
   .nowbox b{display:block;font-size:12px;margin-bottom:1px}
   .nowbox small{display:block;opacity:.92;font-size:10px;margin-top:2px}
+  #netbar{display:none;font-size:10.5px;font-weight:700;background:#fff3cd;color:#7a5b00;border-radius:8px;padding:5px 8px;margin:6px 0 0}
+  #netbar.on{display:block}
   .legal b{display:block;font-size:12px;margin-bottom:1px}
   .legal small{display:block;opacity:.92;font-size:10px;margin-top:2px}
   .legal a{color:#fff;text-decoration:underline}
@@ -179,6 +181,7 @@
   <div class="sub">Offizielle ENAIRE-Daten (Zonas Geográficas UAS) + OpenTopoMap · Stand 12/2026 · keine Rechtsberatung<br><b>Karte antippen = sofort prüfen, ob du hier fliegen darfst</b></div>
   <button id="min" class="min" title="Ein-/ausklappen">−</button>
   <div id="now" class="nowbox"></div>
+  <div id="netbar"></div>
   <div id="warn" class="warn"></div>
   <div id="legal" class="legal"></div>
   <div id="wx" class="wx">Wetter lädt …</div>
@@ -220,7 +223,18 @@
     <div class="emg">
       Notruf: <a href="tel:112">112</a><br>
       Guardia Civil: <a href="tel:062">062</a><br>
-      Salvamento Marítimo: <a href="tel:900202202">900 202 202</a>
+      Salvamento Marítimo: <a href="tel:900202202">900 202 202</a><br>
+      Hospital General (Puerto del Rosario): <a href="tel:+34928854000">928 85 40 00</a><br>
+      Centro de Salud Corralejo: <a href="tel:112">über 112</a> · Morro Jable: über 112
+    </div>
+  </details>
+  <details class="check" id="businfo">
+    <summary>Bus ab Corralejo</summary>
+    <div class="emg">
+      Haltestelle <b>Estación de Corralejo</b> (Ortsmitte)<br>
+      Linien nach Puerto del Rosario, El Cotillo, La Oliva<br>
+      Fahrplan: <a href="https://www.tiadhe.com/todas-las-rutas/" target="_blank">tiadhe.com</a><br>
+      Bezahlung: Karte oder Bargeld · Fahrer fragen, er stoppt auch zwischendurch
     </div>
   </details>
   <details class="check" id="travel">
@@ -927,7 +941,9 @@ async function updWx(){
     wxExtra.vis = cu.visibility;
     wxExtra.cape = cu.cape;
     lastWx = {lat:c.lat, lng:c.lng};
+    try { localStorage.setItem('fvWxAt', String(Date.now())); } catch(e){}
     renderExtra();
+    if (typeof updateNetBar === 'function') updateNetBar();
   }catch(e){ wxEl.textContent='Wetter nicht verfügbar'; }
 }
 async function updMarine(){
@@ -1030,6 +1046,24 @@ map.on('moveend', function(){
 });
 updWx(); updMarine(); updAir(); updSunPos(); updTides(); updNow();
 setInterval(updNow, 10 * 60 * 1000);
+
+// ---- Offline-Anzeige ----
+function fmtHM(ts){
+  try { return new Date(ts).toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit', timeZone:'Atlantic/Canary'}); }
+  catch(e){ return ''; }
+}
+function updateNetBar(){
+  const el = document.getElementById('netbar');
+  if (!el) return;
+  if (navigator.onLine) { el.classList.remove('on'); return; }
+  let at = 0;
+  try { at = Number(localStorage.getItem('fvWxAt') || 0); } catch(e){}
+  el.textContent = 'Offline · Karte aus dem Cache' + (at ? ' · Wetter von ' + fmtHM(at) : '');
+  el.classList.add('on');
+}
+window.addEventListener('online', updateNetBar);
+window.addEventListener('offline', updateNetBar);
+setTimeout(updateNetBar, 500);
 setInterval(updWx, 10*60*1000);
 setInterval(updMarine, 30*60*1000);
 setInterval(updAir, 30*60*1000);
@@ -1485,6 +1519,12 @@ function setGoogleLink(mode){
   plangoogle.style.display = 'block';
 }
 
+function fetchT(url, ms){
+  const c = new AbortController();
+  const id = setTimeout(function(){ c.abort(); }, ms || 4000);
+  return fetch(url, {signal: c.signal}).finally(function(){ clearTimeout(id); });
+}
+
 async function updatePlan(){
   if (planLine) { map.removeLayer(planLine); planLine = null; }
   if (planPts.length < 2) { updatePlanSummary(0, 0); return; }
@@ -1501,7 +1541,7 @@ async function updatePlan(){
 
   try {
     if (planType === 'car') {
-      const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + coordsSemi + '?overview=full&geometries=geojson');
+      const r = await fetchT('https://router.project-osrm.org/route/v1/driving/' + coordsSemi + '?overview=full&geometries=geojson');
       const j = await r.json();
       if (!j.routes || !j.routes[0]) throw new Error('no route');
       dist = j.routes[0].distance;
@@ -1509,7 +1549,7 @@ async function updatePlan(){
       geom = j.routes[0].geometry;
     } else {
       const prof = PLAN_PROFILES[planType];
-      const r = await fetch('https://brouter.de/brouter?lonlats=' + coordsPipe + '&profile=' + prof + '&alternativeidx=0&format=geojson');
+      const r = await fetchT('https://brouter.de/brouter?lonlats=' + coordsPipe + '&profile=' + prof + '&alternativeidx=0&format=geojson');
       const j = await r.json();
       if (!j.features || !j.features[0]) throw new Error('no route');
       const f = j.features[0];
@@ -1574,11 +1614,32 @@ if (plandoneEl) plandoneEl.onclick = function(e){ e.stopPropagation(); togglePla
 const qEl = document.getElementById('q');
 const qres = document.getElementById('qres');
 let qTimer = null, qData = [];
+
+// Lokaler Suchindex (funktioniert offline)
+const LOCAL_PLACES = [];
+(function buildLocalIndex(){
+  try { spotObjs.forEach(function(o){ LOCAL_PLACES.push({n: o.name, lat: o.lat, lon: o.lon}); }); } catch(e){}
+  try { sights.forEach(function(s){ LOCAL_PLACES.push({n: s[2], lat: s[0], lon: s[1]}); }); } catch(e){}
+  try { if (typeof towns !== 'undefined') towns.forEach(function(t){ LOCAL_PLACES.push({n: t[0], lat: t[1], lon: t[2]}); }); } catch(e){}
+})();
+
 if (qEl && qres) {
+  function showLocal(v){
+    const q = v.toLowerCase();
+    const hits = LOCAL_PLACES.filter(function(p){ return p.n.toLowerCase().indexOf(q) >= 0; }).slice(0, 6);
+    if (!hits.length) return false;
+    qData = hits.map(function(p){ return [p.lat, p.lon, p.n]; });
+    qres.innerHTML = qData.map(function(p, i){
+      return '<div class="qi" data-i="' + i + '">' + p[2] + '</div>';
+    }).join('');
+    return true;
+  }
+
   qEl.addEventListener('input', function(){
     const v = qEl.value.trim();
     clearTimeout(qTimer);
     if (v.length < 2) { qres.innerHTML = ''; return; }
+    showLocal(v);
     qTimer = setTimeout(function(){ doSearch(v); }, 320);
   });
 
@@ -1590,13 +1651,13 @@ if (qEl && qres) {
         const c = f.geometry.coordinates;
         return c[1] > 27.8 && c[1] < 29.0 && c[0] > -14.7 && c[0] < -13.4;
       }).slice(0, 6);
+      if (!fs.length) { if (!qres.innerHTML) qres.innerHTML = '<div class="qi">nichts gefunden</div>'; return; }
       qData = fs.map(function(f){ return [f.geometry.coordinates[1], f.geometry.coordinates[0], f.properties.name || '?']; });
-      if (!qData.length) { qres.innerHTML = '<div class="qi">nichts gefunden</div>'; return; }
       qres.innerHTML = qData.map(function(p, i){
         return '<div class="qi" data-i="' + i + '">' + p[2] + '</div>';
       }).join('');
     } catch (e) {
-      qres.innerHTML = '<div class="qi">Suche nicht erreichbar</div>';
+      if (!qres.innerHTML) qres.innerHTML = '<div class="qi">Suche nicht erreichbar</div>';
     }
   }
 
@@ -1641,11 +1702,11 @@ rebuildSpotList();
 const OFFLINE_CACHE = 'fv-map-v3';
 const FV_BBOX = {s:27.96, w:-14.60, n:28.82, e:-13.66};
 const TILE_SRC = {
-  voyager: {url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', max:13, par:4, gap:90},
+  voyager: {url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', max:14, par:4, gap:90},
   topo: {url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', subs:['a','b','c'], max:12, par:2, gap:260},
-  sat:  {url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', max:13, par:4, gap:100},
-  s2:   {url:'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', max:12, par:3, gap:150},
-  dark: {url:'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', max:13, par:3, gap:150}
+  sat:  {url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', max:14, par:4, gap:90},
+  s2:   {url:'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', max:13, par:3, gap:150},
+  dark: {url:'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', max:14, par:3, gap:150}
 };
 function tx(lon,z){ return Math.floor((lon+180)/360*Math.pow(2,z)); }
 function ty(lat,z){ const r=lat*Math.PI/180; return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)); }
@@ -1703,6 +1764,7 @@ async function saveOffline(){
     offRun = false; boffline.textContent = '✓ Offline'; boffline.style.background = '#1565c0';
     return;
   }
+  offShow(true, total + ' Kacheln (~' + Math.round(total * 0.05) + ' MB) · Start …', 0);
   async function worker(){
     while (i < total && !offCancel) {
       const u = todo[i++];
