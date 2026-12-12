@@ -276,7 +276,8 @@ const esriRoads = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/servi
 const esriLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Esri'});
 const esriRef = L.layerGroup([esriRoads, esriLabels]);
 
-voyager.addTo(map);
+sat.addTo(map);
+esriRef.addTo(map);
 L.control.layers(
   {'Karte': voyager, 'Gelände (Topo)': topo, 'Satellit (Esri)': sat, 'PNOA Orthofoto': pnoa, 'Sentinel-2': s2, 'Nacht (dunkel)': dark},
   {'Straßen & Ortsnamen (Esri)': esriRef},
@@ -284,6 +285,7 @@ L.control.layers(
 ).addTo(map);
 
 const refInput = document.querySelector('.leaflet-control-layers-overlays input');
+if (refInput) refInput.checked = true;
 map.on('baselayerchange', function(e){
   const want = (e.name === 'Satellit (Esri)');
   if (want && !map.hasLayer(esriRef)) map.addLayer(esriRef);
