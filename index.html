@@ -275,12 +275,14 @@ freeLayer.addLayer(freeImg);
 const esriRoads = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Esri'});
 const esriLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Esri'});
 const esriRef = L.layerGroup([esriRoads, esriLabels]);
+const hikes = L.tileLayer('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png', {maxZoom:18, attribution:'Wanderwege &copy; Waymarked Trails, OSM'});
 
 sat.addTo(map);
 esriRef.addTo(map);
+hikes.addTo(map);
 L.control.layers(
   {'Karte': voyager, 'Gelände (Topo)': topo, 'Satellit (Esri)': sat, 'PNOA Orthofoto': pnoa, 'Sentinel-2': s2, 'Nacht (dunkel)': dark},
-  {'Straßen & Ortsnamen (Esri)': esriRef},
+  {'Straßen & Ortsnamen (Esri)': esriRef, 'Wanderrouten': hikes},
   {position:'topright'}
 ).addTo(map);
 
