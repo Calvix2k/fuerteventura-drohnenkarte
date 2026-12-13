@@ -555,7 +555,7 @@ async function refreshENAIRE(){
 }
 document.getElementById('refresh').onclick = refreshENAIRE;
 setTimeout(refreshENAIRE, 4000);
-setInterval(refreshENAIRE, 60*60*1000);
+every(15*60*1000, refreshENAIRE);
 
 // ---- 3-Tage-Wind & Sonnenzeiten ----
 const FC_LAT = 28.730, FC_LON = -13.867;
@@ -709,7 +709,7 @@ async function updForecast(){
   }
 }
 updForecast();
-setInterval(updForecast, 3*60*60*1000);
+every(15*60*1000, updForecast);
 
 
 
@@ -1150,7 +1150,7 @@ map.on('moveend', function(){
   }, 1200);
 });
 updWx(); updMarine(); updAir(); updSunPos(); updTides(); updNow();
-setInterval(updNow, 10 * 60 * 1000);
+every(2*60*1000, updNow);
 
 // ---- Offline-Status ----
 async function fillOfflineStatus(){
@@ -1177,6 +1177,16 @@ const offDetails = document.getElementById('offstat2');
 if (offDetails) offDetails.addEventListener('toggle', function(){ if (offDetails.open) fillOfflineStatus(); });
 
 // ---- Offline-Anzeige ----
+function every(ms, fn){
+  setInterval(function(){
+    if (document.hidden || !navigator.onLine) return;
+    try { fn(); } catch(e){}
+  }, ms);
+}
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden) return;
+  updWx(); updNow(); updTides(); updWarnings();
+});
 function fmtHM(ts){
   try { return new Date(ts).toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit', timeZone:'Atlantic/Canary'}); }
   catch(e){ return ''; }
@@ -1193,11 +1203,11 @@ function updateNetBar(){
 window.addEventListener('online', updateNetBar);
 window.addEventListener('offline', updateNetBar);
 setTimeout(updateNetBar, 500);
-setInterval(updWx, 10*60*1000);
-setInterval(updMarine, 30*60*1000);
-setInterval(updAir, 30*60*1000);
-setInterval(updSunPos, 5*60*1000);
-setInterval(updTides, 60*60*1000);
+every(2*60*1000, updWx);
+every(5*60*1000, updMarine);
+every(5*60*1000, updAir);
+setInterval(updSunPos, 60*1000);
+every(15*60*1000, updTides);
 
 // ---- Gezeiten ----
 async function updTides(){
@@ -1277,7 +1287,7 @@ async function updWindArrows(){
   }catch(e){}
 }
 updWindArrows();
-setInterval(updWindArrows, 30*60*1000);
+every(10*60*1000, updWindArrows);
 
 // ---- AEMET-Warnungen (MeteoAlarm) ----
 const WARN_KEY = 'fvWarnV2';
@@ -1334,7 +1344,7 @@ async function updWarnings(){
   el.title = active.map(function(x){ return x.headline; }).join('\n');
 }
 updWarnings();
-setInterval(updWarnings, 3*60*60*1000);
+every(10*60*1000, updWarnings);
 
 // ---- Live-Karten (Windy) & Schiffsverkehr ----
 const modal = document.getElementById('modal');
