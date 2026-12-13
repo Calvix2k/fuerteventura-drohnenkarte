@@ -221,6 +221,10 @@
     <summary>Gezeiten &amp; Wasser</summary>
     <div id="tidebody" class="emg">lädt …</div>
   </details>
+  <details class="check" id="offstat2">
+    <summary>Offline-Status</summary>
+    <div id="offstatbody" class="emg">–</div>
+  </details>
   <input id="q" type="search" placeholder="Ort suchen (z. B. Cofete, Ajuy)" autocomplete="off">
   <div id="qres"></div>
   <select id="spotsel"><option value="">Spot wählen …</option></select>
@@ -779,7 +783,10 @@ const sights = [
   [28.4287,-14.0571,'Convento de San Buenaventura','🏚','Klosterruine aus dem 15. Jh. – Betancuria (ENP)'],
   [28.1101,-14.3887,'Cementerio de Cofete','🏚','Verlassener Friedhof über dem Strand – ENP, nicht fliegen'],
   [28.5435,-14.0624,'Horno de Cal Los Molinos','🏚','Kalkofen-Ruine am Westufer – Puertito de los Molinos'],
-  [28.3457,-14.1802,'Wrack American Star','🚢','Rostendes Frachtschiff vor Playa de Garcey – nur vom Ufer aus']
+  [28.3457,-14.1802,'Wrack American Star','🚢','Rostendes Frachtschiff vor Playa de Garcey – nur vom Ufer aus'],
+  [28.4898,-13.8703,'Hospital General (Puerto)','🏥','Virgen de la Peña · Notaufnahme · 928 85 40 00'],
+  [28.0585,-14.3540,'Centro de Salud Morro Jable','🏥','Ärztliche Versorgung im Süden · Notruf 112'],
+  [28.7391,-13.8714,'Centro de Salud Corralejo','🏥','Arztpraxis im Ort · Notruf 112']
 ];
 const sightLayer = L.layerGroup().addTo(map);
 sights.forEach(function(s){
@@ -1144,6 +1151,30 @@ map.on('moveend', function(){
 });
 updWx(); updMarine(); updAir(); updSunPos(); updTides(); updNow();
 setInterval(updNow, 10 * 60 * 1000);
+
+// ---- Offline-Status ----
+async function fillOfflineStatus(){
+  const el = document.getElementById('offstatbody');
+  if (!el) return;
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem('fvOffline') || 'null'); } catch(e){}
+  let cacheInfo = '';
+  try {
+    const c = await caches.open(OFFLINE_CACHE);
+    const keys = await c.keys();
+    cacheInfo = keys.length + ' Kacheln im Cache';
+  } catch(e){ cacheInfo = 'Cache nicht lesbar'; }
+  const snap = (document.getElementById('stand') || {}).textContent || '';
+  let html = s
+    ? 'Karte: <b>' + s.tiles + '</b> Kacheln · ' + s.mb + ' MB · ' + (s.src || '') + ' · ' + new Date(s.at).toLocaleDateString('de-DE') +
+      (s.spots ? '<br>Spots: <b>' + s.spots + '</b> Kacheln (Zoom 15–16)' : '')
+    : 'Noch nichts gespeichert – im Panel „Offline" drücken.';
+  html += '<br>Gesamt im Cache: ' + cacheInfo;
+  if (snap) html += '<br>ENAIRE: ' + snap;
+  el.innerHTML = html;
+}
+const offDetails = document.getElementById('offstat2');
+if (offDetails) offDetails.addEventListener('toggle', function(){ if (offDetails.open) fillOfflineStatus(); });
 
 // ---- Offline-Anzeige ----
 function fmtHM(ts){
@@ -1921,9 +1952,29 @@ async function saveOffline(){
     const y0 = ty(FV_BBOX.n,z), y1 = ty(FV_BBOX.s,z);
     for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) urls.push(turl(def,z,x,y));
   }
+
+  // Detailkacheln um die Spots (Zoom 15–16)
+  let spotTileCount = 0;
+  try {
+    (spotObjs || []).forEach(function(o){
+      for (let z = 15; z <= 16; z++) {
+        const cx = tx(o.lon, z), cy = ty(o.lat, z);
+        for (let x = cx - 1; x <= cx + 1; x++) for (let y = cy - 1; y <= cy + 1; y++) {
+          urls.push(turl(def, z, x, y));
+          spotTileCount++;
+        }
+      }
+    });
+  } catch (e) {}
+
   const have = new Set();
   try { (await cache.keys()).forEach(function(r){ have.add(r.url); }); } catch(e){}
-  const todo = urls.filter(function(u){ return !have.has(u); });
+  const seen = new Set();
+  const todo = urls.filter(function(u){
+    if (have.has(u) || seen.has(u)) return false;
+    seen.add(u);
+    return true;
+  });
   const total = todo.length;
   let done = 0, i = 0, fails = 0;
   if (!total) {
@@ -1960,7 +2011,7 @@ async function saveOffline(){
     mb = ' · ' + mbNum + ' MB im Cache';
   } catch(e){}
   try {
-    localStorage.setItem('fvOffline', JSON.stringify({tiles: total - fails, mb: mbNum, at: Date.now(), src: srcName}));
+    localStorage.setItem('fvOffline', JSON.stringify({tiles: total - fails, mb: mbNum, at: Date.now(), src: srcName, spots: spotTileCount}));
   } catch(e){}
   offShow(true, (offCancel ? 'Abgebrochen: ' : 'Fertig: ') + (total - fails) + ' Kacheln' + mb, 100);
   setTimeout(function(){ offShow(false); }, 5000);
