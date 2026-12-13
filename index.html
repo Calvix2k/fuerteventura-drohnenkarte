@@ -212,6 +212,8 @@
     <button id="broute" class="wbtn alt">Route</button>
     <button id="bplan" class="wbtn alt">Planen</button>
     <button id="brec" class="wbtn alt">⏺ Aufzeichnen</button>
+    <button id="bimport" class="wbtn alt">Import</button>
+    <input id="trackfile" type="file" accept=".gpx,.kml,.csv,.txt" style="display:none">
   </div>
   <div class="stand"><span id="stand">ENAIRE: Snapshot 12/2026</span><button id="refresh" class="refresh" title="ENAIRE jetzt aktualisieren">↻</button></div>
   <div id="fc" class="fc">Vorhersage lädt …</div>
@@ -2160,6 +2162,65 @@ function clearTrack(){
 recLoad();
 if (recPts.length > 1) recDraw();
 updateRecBtn();
+
+// ---- Import (GPX / KML / CSV) ----
+function parseTrackFile(text, name){
+  const pts = [];
+  const lower = (name || '').toLowerCase();
+  if (lower.endsWith('.gpx') || text.indexOf('<gpx') >= 0) {
+    const re = /<(trkpt|rtept)[^>]*lat="([-\d.]+)"[^>]*lon="([-\d.]+)"[^>]*>([\s\S]*?)<\/\1>/g;
+    let m;
+    while ((m = re.exec(text))) {
+      const tim = /<time>([^<]+)<\/time>/.exec(m[4]);
+      pts.push([parseFloat(m[2]), parseFloat(m[3]), tim ? Date.parse(tim[1]) : Date.now()]);
+    }
+  } else if (lower.endsWith('.kml') || text.indexOf('<kml') >= 0) {
+    const re = /<coordinates>([\s\S]*?)<\/coordinates>/g;
+    let m;
+    while ((m = re.exec(text))) {
+      m[1].trim().split(/\s+/).forEach(function(t){
+        const p = t.split(',');
+        if (p.length >= 2) pts.push([parseFloat(p[1]), parseFloat(p[0]), Date.now()]);
+      });
+    }
+  } else {
+    text.split(/\r?\n/).forEach(function(line){
+      const p = line.split(/[;,\t]/).map(function(x){ return parseFloat(x); });
+      if (p.length >= 2 && !isNaN(p[0]) && !isNaN(p[1])) {
+        let a = p[0], b = p[1];
+        if (Math.abs(a) > 90 && Math.abs(b) <= 90) { const t = a; a = b; b = t; }
+        pts.push([a, b, Date.now()]);
+      }
+    });
+  }
+  return pts.filter(function(p){
+    return Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180 && !isNaN(p[0]) && !isNaN(p[1]);
+  });
+}
+
+function importTrack(file){
+  const reader = new FileReader();
+  reader.onload = function(){
+    const pts = parseTrackFile(String(reader.result || ''), file.name);
+    if (pts.length < 2) { alert('Keine Route in der Datei gefunden.'); return; }
+    recPts = pts; recSave(); recDraw(); updateRecBtn();
+    const box = document.getElementById('trackbox');
+    if (box) box.classList.add('on');
+    showTrack();
+  };
+  reader.readAsText(file);
+}
+
+const bimportEl = document.getElementById('bimport');
+const trackfileEl = document.getElementById('trackfile');
+if (bimportEl && trackfileEl) {
+  bimportEl.onclick = function(e){ e.stopPropagation(); trackfileEl.click(); };
+  trackfileEl.addEventListener('change', function(){
+    const f = trackfileEl.files && trackfileEl.files[0];
+    if (f) importTrack(f);
+    trackfileEl.value = '';
+  });
+}
 const brecEl = document.getElementById('brec');
 if (brecEl) brecEl.onclick = function(e){
   e.stopPropagation();
