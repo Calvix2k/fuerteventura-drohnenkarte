@@ -3698,5 +3698,148 @@ if (userPanelEl) {
   });
 }
 </script>
+<script>
+// ============================================================
+//  GPS-Status + Weltraumwetter (Kp) im "Jetzt"-Tab
+// ============================================================
+let gpsState = {loading: false, at: 0, lat: null, lon: null, acc: null, alt: null, speed: null, err: ''};
+let kpState = {loading: false, at: 0, kp: null, time: '', err: ''};
+
+function fmtAgeShort(ts){
+  const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+  if (s < 60) return 'vor ' + s + ' s';
+  const m = Math.round(s / 60);
+  if (m < 60) return 'vor ' + m + ' min';
+  return 'vor ' + Math.round(m / 60) + ' h';
+}
+function fmtKp(v){ return (Math.round(v * 10) / 10).toFixed(1).replace('.', ','); }
+function loadGpsStatus(){
+  if (gpsState.loading) return;
+  if (!navigator.geolocation) {
+    gpsState.err = 'Geolocation wird von diesem Browser nicht unterstützt';
+    gpsState.at = Date.now();
+    if (upTab === 'now') renderGpsRows();
+    return;
+  }
+  gpsState.loading = true;
+  gpsState.err = '';
+  if (upTab === 'now') renderGpsRows();
+  navigator.geolocation.getCurrentPosition(function(pos){
+    const c = pos.coords;
+    gpsState.loading = false;
+    gpsState.at = Date.now();
+    gpsState.err = '';
+    gpsState.lat = c.latitude;
+    gpsState.lon = c.longitude;
+    gpsState.acc = c.accuracy;
+    gpsState.alt = c.altitude;
+    gpsState.speed = c.speed;
+    if (upTab === 'now') renderGpsRows();
+  }, function(err){
+    gpsState.loading = false;
+    gpsState.at = Date.now();
+    gpsState.err = (err && err.code === 1) ? 'Standortfreigabe verweigert' :
+      ((err && err.code === 3) ? 'Zeitüberschreitung – GPS/Freigabe prüfen' : 'GPS nicht verfügbar' + (err && err.message ? ' (' + err.message + ')' : ''));
+    if (upTab === 'now') renderGpsRows();
+  }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 0});
+}
+async function loadKpStatus(){
+  if (kpState.loading) return;
+  kpState.loading = true;
+  kpState.err = '';
+  if (upTab === 'now') renderGpsRows();
+  try {
+    const j = await fetchJsonTimeout('https://services.swpc.noaa.gov/json/planetary_k_index_1m.json', 12000);
+    let last = null;
+    if (Array.isArray(j)) {
+      for (let i = j.length - 1; i >= 0; i--) {
+        if (j[i] && (j[i].estimated_kp != null || j[i].kp_index != null)) { last = j[i]; break; }
+      }
+    }
+    if (!last) throw new Error('keine Kp-Daten');
+    kpState.kp = last.estimated_kp != null ? +last.estimated_kp : +last.kp_index;
+    kpState.time = last.time_tag || '';
+    kpState.at = Date.now();
+  } catch (e) {
+    kpState.err = e && e.message ? e.message : 'Fehler';
+  }
+  kpState.loading = false;
+  if (upTab === 'now') renderGpsRows();
+}
+function renderGpsRows(){
+  const el = document.getElementById('gpsRows');
+  if (!el) return;
+  const tm = document.getElementById('gpsTime');
+  if (tm) tm.textContent = gpsState.at ? ('GPS-Abfrage ' + fmtAgeShort(gpsState.at)) : '';
+  function row(color, name, detail){
+    return '<div class="up-spot"><span class="up-dot" style="background:' + color + '"></span><div class="up-main">' +
+      '<span class="nm" style="cursor:default">' + name + '</span><span class="meta">' + detail + '</span></div></div>';
+  }
+  let html = '';
+  if (gpsState.loading) {
+    html += row('#546e7a', 'GPS-Fix', 'Ortung wird abgefragt …');
+  } else if (gpsState.err) {
+    html += row('#c62828', 'GPS-Fix', esc(gpsState.err) + (gpsState.at ? ' · zuletzt versucht ' + fmtAgeShort(gpsState.at) : ''));
+  } else if (!gpsState.at) {
+    html += row('#546e7a', 'GPS-Fix', 'Noch nicht abgefragt.');
+  } else {
+    html += row('#2e7d32', 'GPS-Fix', 'Vorhanden · ' + fmtAgeShort(gpsState.at));
+    const acc = gpsState.acc;
+    const accColor = acc == null ? '#546e7a' : (acc <= 10 ? '#2e7d32' : (acc <= 25 ? '#f9a825' : '#c62828'));
+    const accLabel = acc == null ? 'Genauigkeit unbekannt' :
+      ('±' + (acc < 10 ? acc.toFixed(1).replace('.', ',') : Math.round(acc)) + ' m' + (acc <= 10 ? ' – gut' : (acc <= 25 ? ' – mittel' : ' – schwach')));
+    html += row(accColor, 'Genauigkeit', accLabel);
+    const extra = [];
+    if (gpsState.alt != null) extra.push('Höhe ' + Math.round(gpsState.alt) + ' m');
+    if (gpsState.speed != null) extra.push('Tempo ' + Math.round(gpsState.speed * 3.6) + ' km/h');
+    if (extra.length) html += row('#1565c0', 'Bewegung', extra.join(' · '));
+  }
+  if (kpState.loading) {
+    html += row('#546e7a', 'Weltraumwetter (Kp)', 'Kp-Index wird geladen …');
+  } else if (kpState.err) {
+    html += row('#f9a825', 'Weltraumwetter (Kp)', 'Kp nicht verfügbar (' + esc(kpState.err) + ')');
+  } else if (kpState.at) {
+    const kp = kpState.kp;
+    const c = kp < 4 ? '#2e7d32' : (kp < 5 ? '#f9a825' : '#c62828');
+    const txt = kp < 4 ? ('Kp ' + fmtKp(kp) + ' – ruhig, keine besonderen GNSS-Störungen erwartet') :
+      (kp < 5 ? ('Kp ' + fmtKp(kp) + ' – erhöht, leichte GNSS-Störungen möglich') :
+      ('Kp ' + fmtKp(kp) + ' – geomagnetischer Sturm, GNSS-Störungen möglich; Empfang vor dem Start prüfen'));
+    let t = '';
+    if (kpState.time) {
+      const d = new Date(kpState.time.replace(' ', 'T') + 'Z');
+      if (!isNaN(d)) t = ' · Stand ' + d.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit', timeZone: 'Atlantic/Canary'}) + ' Uhr';
+    }
+    html += row(c, 'Weltraumwetter (Kp)', esc(txt) + t);
+  }
+  html += row('#546e7a', 'GPS-Satelliten', 'Im Browser/iOS nicht verfügbar – die Satellitenzahl der DJI Lito 1 zeigt die DJI-Fly-App.');
+  el.innerHTML = html;
+}
+
+const baseRenderNowTab2 = renderNowTab;
+renderNowTab = function(body){
+  baseRenderNowTab2(body);
+  const sec = document.createElement('div');
+  sec.className = 'up-sec';
+  sec.innerHTML = '<h3>GPS-Status</h3>' +
+    '<div class="up-note">Fix, Genauigkeit und Alter werden nur im Browser ermittelt und nicht gespeichert. Die Satellitenzahl der Drohne zeigt dir die DJI-Fly-App.</div>' +
+    '<div class="up-row"><button class="up-btn" data-act="gps-refresh">GPS &amp; Kp aktualisieren</button><span class="up-note" id="gpsTime"></span></div>' +
+    '<div id="gpsRows" class="up-list"></div>';
+  body.appendChild(sec);
+  renderGpsRows();
+  if (!gpsState.at && !gpsState.loading) loadGpsStatus();
+  if (!kpState.at && !kpState.loading) loadKpStatus();
+};
+if (userPanelEl) {
+  userPanelEl.addEventListener('click', function(e){
+    const el = e.target.closest ? e.target.closest('[data-act="gps-refresh"]') : null;
+    if (!el) return;
+    loadGpsStatus();
+    loadKpStatus();
+  });
+}
+setInterval(function(){
+  if (upTab === 'now' && userPanelEl && userPanelEl.classList.contains('on') && document.getElementById('gpsRows')) renderGpsRows();
+}, 15000);
+</script>
 </body>
 </html>
