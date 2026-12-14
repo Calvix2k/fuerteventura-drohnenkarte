@@ -187,6 +187,53 @@
   .spot{background:#0a7d3c;color:#fff;border:2px solid #fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;box-shadow:0 2px 7px rgba(0,0,0,.55)}
   .sight{background:#6d4c41;color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;box-shadow:0 2px 7px rgba(0,0,0,.55)}
   .sq{background:#8d6e63;color:#fff;border:2px solid #fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+  .spot.visited{background:#546e7a}
+  .spot.fav{border-color:#ffd54f}
+  .wbtn.plan{background:#6a1b9a}
+  .userpanel{position:fixed;z-index:4500;left:50%;top:50%;transform:translate(-50%,-50%);width:min(470px,calc(100% - 20px));max-height:88vh;overflow:auto;background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 20px 60px rgba(8,14,20,.45);color:#13202b;display:none;box-sizing:border-box}
+  .userpanel.on{display:block}
+  .up-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .up-head h2{font-size:16px;margin:0}
+  .up-close{border:none;background:#eef2f5;border-radius:8px;width:30px;height:30px;font-size:18px;cursor:pointer;color:#13202b}
+  .up-privacy{font-size:10.5px;line-height:1.45;color:#3f5262;background:#f1f7f3;border:1px solid #dbeadd;border-radius:9px;padding:6px 8px;margin-bottom:8px}
+  .up-tabs{display:flex;gap:4px;margin:8px 0}
+  .up-tabs button{flex:1;padding:8px 4px;border:none;border-radius:9px;background:#eef2f5;font-size:12px;font-weight:700;cursor:pointer;color:#13202b}
+  .up-tabs button.on{background:#0a7d3c;color:#fff}
+  .up-sec{font-size:11.5px;line-height:1.45;margin:8px 0}
+  .up-sec h3{font-size:12.5px;margin:10px 0 4px;color:#13202b}
+  .up-row{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}
+  .up-row label{font-size:11px;color:#5b6b7a;flex:1;min-width:130px}
+  .up-num{width:76px;padding:6px 7px;border:1px solid #c9d5df;border-radius:8px;font-size:12px;color:#13202b;background:#fff}
+  .up-date{width:138px;padding:6px 7px;border:1px solid #c9d5df;border-radius:8px;font-size:12px;color:#13202b;background:#fff}
+  .up-btn{border:none;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;background:#1565c0;color:#fff;cursor:pointer;margin:2px 4px 2px 0}
+  .up-btn.g{background:#0a7d3c}.up-btn.r{background:#c62828}.up-btn.gray{background:#eef2f5;color:#13202b}
+  .up-list{margin-top:6px}
+  .up-spot{display:flex;align-items:flex-start;gap:6px;padding:6px 0;border-bottom:1px solid #eef2f5;font-size:11.5px;line-height:1.35}
+  .up-spot:last-child{border-bottom:none}
+  .up-dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px;margin-top:3px}
+  .up-spot .up-main{flex:1;min-width:0}
+  .up-spot .nm{font-weight:700;color:#13202b;cursor:pointer}
+  .up-spot .meta{display:block;color:#5b6b7a;font-size:10.5px;margin-top:1px}
+  .up-spot .acts{margin-left:auto;display:flex;gap:3px;flex:0 0 auto}
+  .up-spot .acts button{border:1px solid #d5dee6;background:#fff;color:#13202b;border-radius:7px;font-size:11px;padding:4px 6px;cursor:pointer;min-width:28px}
+  .up-spot .acts button.on{background:#fff8e1;border-color:#ffb300}
+  .up-spot .acts button.done{background:#e8f5e9;border-color:#2e7d32;color:#1b5e20}
+  .up-day{border:1px solid #e2e8ee;border-radius:10px;padding:7px 9px;margin:6px 0;font-size:11px}
+  .up-day .dh{display:flex;justify-content:space-between;gap:6px;font-weight:700;flex-wrap:wrap}
+  .up-day .dw{font-weight:400;color:#5b6b7a;font-size:10.5px}
+  .up-chip{display:inline-flex;align-items:center;gap:4px;background:#e8f1fb;color:#13202b;border-radius:12px;padding:2px 6px;margin:3px 3px 0 0;font-size:10.5px}
+  .up-chip button{border:none;background:none;color:#c62828;cursor:pointer;font-weight:700;padding:0 2px}
+  .up-badge{display:inline-block;border-radius:6px;padding:2px 5px;font-size:10px;font-weight:700;color:#fff}
+  .up-note{font-size:10px;color:#7a8a99;line-height:1.4;margin-top:3px}
+  .up-empty{color:#5b6b7a;font-size:11px;margin:4px 0}
+  .up-progress{background:#eef2f5;border-radius:8px;padding:6px 8px;font-size:11px;margin:6px 0}
+  .up-select{flex:1;min-width:120px;padding:6px 7px;border:1px solid #c9d5df;border-radius:8px;font-size:11px;background:#fff;color:#13202b}
+  .pickhint{display:none;position:fixed;z-index:4600;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(15,23,32,.95);color:#fff;border-radius:12px;padding:9px 12px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:92vw;align-items:center;gap:8px}
+  .pickhint.on{display:flex}
+  .pickhint button{border:none;border-radius:7px;padding:5px 8px;background:#eef2f5;color:#13202b;font-weight:700;font-size:11px;cursor:pointer;flex:0 0 auto}
+  @media (max-width:640px){
+    .userpanel{top:auto;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);max-height:86vh;border-radius:18px 18px 14px 14px;padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
+  }
 </style>
 </head>
 <body>
@@ -212,6 +259,7 @@
     <button id="balarm" class="wbtn alt">🔔 Alarm</button>
     <button id="broute" class="wbtn alt">Route</button>
     <button id="bplan" class="wbtn alt">Planen</button>
+    <button id="bplanner" class="wbtn plan">📋 Mein Plan</button>
     <button id="brec" class="wbtn alt">⏺ Aufzeichnen</button>
     <button id="bimport" class="wbtn alt">Import</button>
     <input id="trackfile" type="file" accept=".gpx,.kml,.csv,.txt" style="display:none">
@@ -298,8 +346,8 @@
 <div id="planbox" class="routebox">
   <div class="rtitle">Route planen</div>
   <div class="planmodes">
-    <button data-m="car" class="on">🚗 Auto</button>
-    <button data-m="bike">🚲 Rad</button>
+    <button data-m="bike" class="on">🚲 E-Bike</button>
+    <button data-m="car">🚗 Auto</button>
     <button data-m="bus">🚌 Bus</button>
     <button data-m="foot">🚶 Fuß</button>
   </div>
@@ -327,6 +375,18 @@
     <button id="trackclear">Löschen</button>
     <button id="trackclose">Schließen</button>
   </div>
+</div>
+<div id="upbg" class="sheetbg" style="z-index:4400"></div>
+<div id="pickhint" class="pickhint"><span>📍 Kartenpunkt für deine Basis antippen – wird nur lokal gespeichert</span><button id="pickcancel">Abbrechen</button></div>
+<div id="userpanel" class="userpanel" role="dialog" aria-label="Mein Plan">
+  <div class="up-head"><h2>📋 Mein Plan</h2><button id="upclose" class="up-close" title="Schließen">×</button></div>
+  <div class="up-privacy">🔒 Deine persönlichen Einstellungen (Basis, Reichweite, Merkliste, Tagesplan) bleiben <b>nur auf diesem Gerät</b> und werden nicht in die Seite eingebaut oder in geteilte Links übernommen. Für Routen werden Koordinaten an routing.openstreetmap.de (FOSSGIS/OpenStreetMap) und Open-Meteo gesendet. <button id="upclear" class="up-btn gray" style="margin:2px 0 0">Lokale Daten löschen</button></div>
+  <div class="up-tabs">
+    <button data-tab="ebike" class="on">🚲 E-Bike</button>
+    <button data-tab="days">📅 Tage</button>
+    <button data-tab="now">📍 Jetzt</button>
+  </div>
+  <div id="up-body"></div>
 </div>
 <div id="modal" class="modal">
   <div class="minner">
@@ -576,6 +636,45 @@ function droneWindLimitText(){
     DRONE.maxWindMs.toFixed(1).replace('.', ',') + ' m/s)';
 }
 
+// ---- Lokale, persönliche Einstellungen (nur localStorage, nie im Quellcode) ----
+const USER_CFG_KEY = 'fvUserCfgV1';
+const USER_PLAN_KEY = 'fvUserPlanV1';
+const ROUTE_CACHE_KEY = 'fvRouteCacheV1';
+const DEFAULT_USER_CFG = {
+  home: null,                 // {lat, lon} - wird nur auf dem Gerät gesetzt
+  bikeRangeKm: 60,
+  bikeSpeedKmh: 20,
+  bikeReservePct: 20,
+  tripStart: '2027-01-05',
+  tripEnd: '2027-01-13'
+};
+let userCfg = Object.assign({}, DEFAULT_USER_CFG);
+function parseYMD(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  return m ? new Date(+m[1], +m[2] - 1, +m[3], 12, 0, 0) : null;
+}
+function fmtYMD(d){
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function fmtDateRangeDe(a, b){
+  const mon = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) {
+    return a.getDate() + '.–' + b.getDate() + '. ' + mon[a.getMonth()] + ' ' + a.getFullYear();
+  }
+  return a.getDate() + '. ' + mon[a.getMonth()] + ' – ' + b.getDate() + '. ' + mon[b.getMonth()] + ' ' + b.getFullYear();
+}
+function tripRange(){
+  let a = parseYMD(userCfg.tripStart), b = parseYMD(userCfg.tripEnd);
+  if (!a) a = new Date(2027, 0, 5, 12, 0, 0);
+  if (!b) b = new Date(2027, 0, 13, 12, 0, 0);
+  if (b < a) b = a;
+  const days = [];
+  for (let d = new Date(a.getTime()); d <= b && days.length < 60; d.setDate(d.getDate() + 1)) {
+    days.push(new Date(d.getTime()));
+  }
+  return {start: a, end: b, days: days};
+}
+
 function nearestTownName(lat, lon){
   if (typeof towns === 'undefined') return 'Kartenmitte';
   let best = null, bd = 1e9;
@@ -592,17 +691,19 @@ function wxIcon(c){
 function fmtSun(d){
   return d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:'Atlantic/Canary'});
 }
-// ---- Reisezeitraum 5.–13. Januar ----
+// ---- Reisezeitraum (variabel über "Mein Plan", Standard 5.–13. Januar) ----
 async function buildTrip(){
-  const start = new Date(2027, 0, 5), end = new Date(2027, 0, 13);
+  const tr = tripRange(), start = tr.start, end = tr.end;
+  const label = fmtDateRangeDe(start, end);
   const today = new Date();
   const days = Math.round((start - today) / 86400000);
   if (days > 15) {
-    return '<details class="sundet" id="trip"><summary>Reise 5.–13. Januar</summary>' +
+    return '<details class="sundet" id="trip"><summary>Reise ' + label + '</summary>' +
       '<div class="sunnote" style="color:#13202b;font-size:10.5px">' +
       'Klima Januar in Corralejo: <b>21°</b> max · 15° min · Wasser <b>19 °C</b> · ' +
       'Passat aus NO mit 20–30 km/h · 6–7 Sonnenstunden.<br>' +
-      'Die Vorhersage für die Reise erscheint hier automatisch ab ~22. Dezember.' +
+      'Die Vorhersage für die Reise erscheint hier automatisch, sobald sie im 16-Tage-Vorhersagefenster liegt.<br>' +
+      'Tagesplanung, Merkliste und Flugfenster pro Spot findest du unter <b>Mein Plan → Tage</b>.' +
       '</div></details>';
   }
   try {
@@ -619,11 +720,11 @@ async function buildTrip(){
       const dt = new Date(dd.time[i] + 'T12:00:00');
       const gust = Math.round(dd.wind_gusts_10m_max[i]);
       const col = gust < DRONE.warnWindKmh ? '#2e7d32' : (gust < DRONE.maxWindKmh ? '#f9a825' : '#c62828');
-      rows += '<div class="fc-row"><b>' + names[dt.getDay()] + ' ' + String(dt.getDate()).padStart(2,'0') + '.01.</b>' +
+      rows += '<div class="fc-row"><b>' + names[dt.getDay()] + ' ' + String(dt.getDate()).padStart(2,'0') + '.' + String(dt.getMonth()+1).padStart(2,'0') + '.</b>' +
         '<span>' + wxIcon(dd.weather_code[i]) + ' ' + Math.round(dd.temperature_2m_max[i]) + '°/' + Math.round(dd.temperature_2m_min[i]) + '°</span>' +
         '<span style="color:' + col + ';font-weight:700">💨 ' + gust + '</span></div>';
     }
-    return '<details class="sundet" id="trip" open><summary>Reise 5.–13. Januar (Vorhersage)</summary>' + rows + '</details>';
+    return '<details class="sundet" id="trip" open><summary>Reise ' + label + ' (Vorhersage)</summary>' + rows + '</details>';
   } catch (e) {
     return '';
   }
@@ -632,11 +733,12 @@ async function buildTrip(){
 function buildSun(lat, lon){
   if (typeof SunCalc === 'undefined') return '';
   lat = lat || FC_LAT; lon = lon || FC_LON;
+  const tr = tripRange();
   let rows = '';
-  for (let day = 5; day <= 31; day++) {
-    const t = SunCalc.getTimes(new Date(2027,0,day,12,0,0), FC_LAT, FC_LON);
-    rows += '<tr><td>' + String(day).padStart(2,'0') + '.01.</td><td>↑ ' + fmtSun(t.sunrise) + '</td><td>↓ ' + fmtSun(t.sunset) + '</td></tr>';
-  }
+  tr.days.forEach(function(day){
+    const t = SunCalc.getTimes(new Date(day.getFullYear(), day.getMonth(), day.getDate(), 12, 0, 0), FC_LAT, FC_LON);
+    rows += '<tr><td>' + String(day.getDate()).padStart(2,'0') + '.' + String(day.getMonth()+1).padStart(2,'0') + '.</td><td>↑ ' + fmtSun(t.sunrise) + '</td><td>↓ ' + fmtSun(t.sunset) + '</td></tr>';
+  });
   let today = '';
   try {
     const now = new Date();
@@ -649,7 +751,7 @@ function buildSun(lat, lon){
       fmtSun(t.goldenHour) + '–' + fmtSun(t.sunset) + '<br>' +
       '🌙 ' + Math.round(mi.fraction * 100) + ' % · ' + ph + '</div>';
   } catch (e) {}
-  return '<details class="sundet"><summary>Sonnenzeiten 5.–31. Januar</summary>' + today +
+  return '<details class="sundet"><summary>Sonnenzeiten ' + fmtDateRangeDe(tr.start, tr.end) + '</summary>' + today +
     '<div class="sunwrap"><table class="suntab">' + rows + '</table></div>' +
     '<div class="sunnote">Goldene Stunde: kurz nach Sonnenaufgang und vor Sonnenuntergang.</div></details>';
 }
@@ -851,10 +953,12 @@ function spotPopup(o,i){
   const swHtml = '<div class="spotwind12" data-lat="'+o.lat+'" data-lon="'+o.lon+'"></div>';
   const v = legalVerdict(L.latLng(o.lat, o.lon));
   const legalHtml = '<div class="lv" style="background:'+v.color+'"><b>'+v.icon+' '+v.head+'</b>'+v.sub+'</div>';
+  const bikeLink = (typeof bikeRouteLink === 'function') ? bikeRouteLink(o) + ' &nbsp;·&nbsp; ' : '';
+  const extraHtml = (typeof userPopupExtra === 'function') ? userPopupExtra(i) : '';
   return legalHtml+'<b>'+(i+1)+'. '+o.name+'</b>'+o.desc+d+accessHtml+busHtml+windHtml+swHtml+
-    '<div class="plinks"><a href="https://maps.apple.com/?daddr='+o.lat+','+o.lon+'&dirflg=w" target="_blank">Route · Apple Maps</a> &nbsp;·&nbsp; '+
-    '<a href="https://www.google.com/maps/dir/?api=1&destination='+o.lat+','+o.lon+'&travelmode=walking" target="_blank">Route · Google</a>'+
-    ' &nbsp;·&nbsp; <a href="https://www.google.com/maps/dir/?api=1&destination='+o.lat+','+o.lon+'&travelmode=transit" target="_blank">Bus</a></div>';
+    '<div class="plinks">' + bikeLink +
+    '<a href="https://maps.apple.com/?daddr='+o.lat+','+o.lon+'&dirflg=w" target="_blank">Route · Apple Maps</a> &nbsp;·&nbsp; '+
+    '<a href="https://www.google.com/maps/dir/?api=1&destination='+o.lat+','+o.lon+'&travelmode=transit" target="_blank">Bus</a></div>' + extraHtml;
 }
 spots.forEach((s,i)=>{
   const icon = L.divIcon({className:'', html:'<div class="spot">'+(i+1)+'</div>', iconSize:[24,24], iconAnchor:[12,12]});
@@ -1602,6 +1706,7 @@ function legalVerdict(latlng){
   };
 }
 map.on('click', function(e){
+  if (typeof homePickMode !== 'undefined' && homePickMode) { if (typeof setHomeFromMap === 'function') setHomeFromMap(e.latlng); return; }
   if (planMode) { addPlanPoint(e.latlng); return; }
   checkPoint(e.latlng, false);
 });
@@ -1645,9 +1750,9 @@ map.on('click', function(){ if (routeBox) routeBox.classList.remove('on'); });
 const planBox = document.getElementById('planbox');
 const plansum = document.getElementById('plansum');
 const plangoogle = document.getElementById('plangoogle');
-let planMode = false, planPts = [], planMarks = [], planLine = null, planType = 'car', planGeom = null, planAscend = 0, planToken = 0;
+let planMode = false, planPts = [], planMarks = [], planLine = null, planType = 'bike', planGeom = null, planAscend = 0, planToken = 0;
 const PLAN_PROFILES = {car:'car-eco', bike:'trekking', foot:'hiking-beta'};
-const PLAN_NAMES = {car:'Auto', bike:'Rad', bus:'Bus', foot:'Fuß'};
+const PLAN_NAMES = {car:'Auto', bike:'E-Bike', bus:'Bus', foot:'Fuß'};
 
 function planMarker(n, ll){
   return L.marker(ll, {icon: L.divIcon({className:'', html:'<div class="planpt">' + n + '</div>', iconSize:[22,22], iconAnchor:[11,11]})}).addTo(map);
@@ -1702,6 +1807,8 @@ function renderProfile(){
 
 function downloadGPX(){
   if (planPts.length < 2) return;
+  const pubPts = (typeof planPublicPts === 'function') ? planPublicPts(planPts) : planPts;
+  if (pubPts.length !== planPts.length && !confirm('Hinweis: Die GPX-Datei enthält auch deine private Basis. Nur für dich verwenden und nicht weitergeben. Fortfahren?')) return;
   const coords = (planGeom && planGeom.coordinates && planGeom.coordinates.length)
     ? planGeom.coordinates
     : planPts.map(function(p){ return [p.lng, p.lat]; });
@@ -1722,10 +1829,14 @@ function downloadGPX(){
 
 function sharePlan(){
   if (planPts.length < 2) return;
-  const pts = planPts.map(function(p){ return p.lat.toFixed(5) + ',' + p.lng.toFixed(5); }).join(';');
+  const pubPts = (typeof planPublicPts === 'function') ? planPublicPts(planPts) : planPts;
+  if (pubPts.length < 2) { alert('Die Route enthält nur deine private Basis – bitte zuerst einen Spot hinzufügen. Die Basis wird nie in geteilte Links übernommen.'); return; }
+  const pts = pubPts.map(function(p){ return p.lat.toFixed(5) + ',' + p.lng.toFixed(5); }).join(';');
   const url = location.origin + location.pathname + '#r=' + pts + '&m=' + planType;
   if (navigator.share) {
-    navigator.share({title: 'Route Fuerteventura', url: url}).catch(function(){});
+    const shareData = {title: 'Route Fuerteventura', url: url};
+    if (pubPts.length !== planPts.length) shareData.text = 'Route ohne private Basis';
+    navigator.share(shareData).catch(function(){});
   } else if (navigator.clipboard) {
     navigator.clipboard.writeText(url).then(function(){ alert('Link kopiert'); }).catch(function(){ prompt('Link:', url); });
   } else {
@@ -1775,6 +1886,13 @@ async function updatePlan(){
       sec = j.routes[0].duration;
       geom = j.routes[0].geometry;
       planAscend = 0;
+    } else if (planType === 'bike' && typeof bikePlanRoute === 'function') {
+      const br = await bikePlanRoute(planPts);
+      if (token !== planToken) return;
+      dist = br.distance;
+      sec = (typeof bikeDurationSec === 'function') ? bikeDurationSec(dist) : br.duration;
+      geom = br.geom;
+      planAscend = br.ascend || 0;
     } else {
       const prof = PLAN_PROFILES[planType];
       const r = await fetchT('https://brouter.de/brouter?lonlats=' + coordsPipe + '&profile=' + prof + '&alternativeidx=0&format=geojson');
@@ -1798,7 +1916,8 @@ async function updatePlan(){
     d = d * 1.25;
     planLine = L.polyline(planPts, {color:'#ff6d00', weight:5, opacity:.9, dashArray:'7 6'}).addTo(map);
     planGeom = null; planAscend = 0; renderProfile();
-    const speed = planType === 'car' ? 45 : (planType === 'bike' ? 18 : 4.5);
+    const bikeSpeed = (typeof bikeSettings === 'function') ? bikeSettings().speed : 18;
+    const speed = planType === 'car' ? 45 : (planType === 'bike' ? bikeSpeed : 4.5);
     updatePlanSummary(d, d / 1000 / speed * 3600);
   }
   setGoogleLink(planType === 'car' ? 'driving' : (planType === 'bike' ? 'bicycling' : 'walking'));
@@ -1918,7 +2037,8 @@ function rebuildSpotList(){
     return {i: i, o: o, d: distKm([c.lat, c.lng], [o.lat, o.lon])};
   }).sort(function(a, b){ return a.d - b.d; });
   spotsel.innerHTML = '<option value="">Spot wählen … (' + from + ')</option>' + list.map(function(x){
-    return '<option value="' + x.i + '">' + (x.i + 1) + '. ' + x.o.name + ' · ' + x.d.toFixed(0) + ' km</option>';
+    const label = (typeof userSpotListLabel === 'function') ? userSpotListLabel(x.i, x.d) : ((x.i + 1) + '. ' + x.o.name + ' · ' + x.d.toFixed(0) + ' km');
+    return '<option value="' + x.i + '">' + label + '</option>';
   }).join('');
 }
 if (spotsel) {
@@ -2117,7 +2237,7 @@ if (planshareEl) planshareEl.onclick = function(e){ e.stopPropagation(); sharePl
 (function(){
   const m = location.hash.match(/r=([^&]+)(?:&m=(\w+))?/);
   if (!m) return;
-  planType = m[2] || 'car';
+  planType = m[2] || 'bike';
   document.querySelectorAll('.planmodes button').forEach(function(x){ x.classList.toggle('on', x.dataset.m === planType); });
   m[1].split(';').forEach(function(s){
     const p = s.split(',');
@@ -2342,6 +2462,904 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     pushSync();
   }).catch(function(){});
 }
+</script>
+<script>
+// ============================================================
+//  Mein Plan: lokale, persönliche Planung (nur localStorage)
+//  Keine persönlichen Daten im Quellcode und in geteilten Links.
+// ============================================================
+const UP_DAY_NAMES = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+let userPlan = { fav: [], visited: {}, days: {} };
+let routeCache = {};
+let homePickMode = false;
+let upTab = 'ebike';
+let activeRunId = 0, routesRunningKey = '';
+let rankingWx = null, rankingAt = 0, rankingLoading = false, rankingError = '';
+let dailyForecast = null, dailyPending = false;
+let spotForecastCache = {}, spotForecastPending = {};
+
+const userPanelEl = document.getElementById('userpanel');
+const upBgEl = document.getElementById('upbg');
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function fmtKm(v){ return (Math.round((+v||0) * 10) / 10).toFixed(1).replace('.', ','); }
+function clampNum(v, min, max, def){
+  const n = +v;
+  if (!isFinite(n)) return def;
+  return Math.max(min, Math.min(max, Math.round(n)));
+}
+function todayCanaryKey(){
+  return new Date().toLocaleString('sv-SE', {timeZone: 'Atlantic/Canary'}).slice(0, 10);
+}
+function dayDiffFromToday(dateStr){
+  const a = parseYMD(dateStr), t = parseYMD(todayCanaryKey());
+  if (!a || !t) return 999;
+  return Math.round((a - t) / 86400000);
+}
+function fmtDayLabel(ds){
+  const d = parseYMD(ds);
+  if (!d) return ds;
+  return UP_DAY_NAMES[d.getDay()] + ', ' + String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.';
+}
+
+// ---- Lokale Konfiguration ----
+function loadUserCfg(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(USER_CFG_KEY) || 'null'); } catch (e) {}
+  if (!s || typeof s !== 'object') return;
+  if (s.home && isFinite(+s.home.lat) && isFinite(+s.home.lon) && Math.abs(+s.home.lat) <= 90 && Math.abs(+s.home.lon) <= 180) {
+    userCfg.home = {lat: +s.home.lat, lon: +s.home.lon};
+  }
+  if (isFinite(+s.bikeRangeKm)) userCfg.bikeRangeKm = clampNum(s.bikeRangeKm, 5, 300, DEFAULT_USER_CFG.bikeRangeKm);
+  if (isFinite(+s.bikeSpeedKmh)) userCfg.bikeSpeedKmh = clampNum(s.bikeSpeedKmh, 8, 45, DEFAULT_USER_CFG.bikeSpeedKmh);
+  if (isFinite(+s.bikeReservePct)) userCfg.bikeReservePct = clampNum(s.bikeReservePct, 0, 60, DEFAULT_USER_CFG.bikeReservePct);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s.tripStart || '') && parseYMD(s.tripStart)) userCfg.tripStart = s.tripStart;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s.tripEnd || '') && parseYMD(s.tripEnd)) userCfg.tripEnd = s.tripEnd;
+  if (parseYMD(userCfg.tripEnd) < parseYMD(userCfg.tripStart)) userCfg.tripEnd = userCfg.tripStart;
+}
+function saveUserCfg(){
+  try {
+    localStorage.setItem(USER_CFG_KEY, JSON.stringify({
+      home: userCfg.home ? {lat: userCfg.home.lat, lon: userCfg.home.lon} : null,
+      bikeRangeKm: userCfg.bikeRangeKm,
+      bikeSpeedKmh: userCfg.bikeSpeedKmh,
+      bikeReservePct: userCfg.bikeReservePct,
+      tripStart: userCfg.tripStart,
+      tripEnd: userCfg.tripEnd
+    }));
+  } catch (e) {}
+}
+
+// ---- Merkliste / besucht / Tagesplan ----
+function loadUserPlan(){
+  userPlan = {fav: [], visited: {}, days: {}};
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(USER_PLAN_KEY) || 'null'); } catch (e) {}
+  if (!s || typeof s !== 'object') return;
+  if (Array.isArray(s.fav)) {
+    userPlan.fav = Array.from(new Set(s.fav.map(Number).filter(function(i){ return Number.isInteger(i) && i >= 0 && i < spotObjs.length; })));
+  }
+  if (s.visited && typeof s.visited === 'object') {
+    Object.keys(s.visited).forEach(function(k){
+      const i = +k;
+      if (s.visited[k] && Number.isInteger(i) && i >= 0 && i < spotObjs.length) userPlan.visited[i] = true;
+    });
+  }
+  if (s.days && typeof s.days === 'object') {
+    Object.keys(s.days).forEach(function(d){
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !Array.isArray(s.days[d])) return;
+      const arr = Array.from(new Set(s.days[d].map(Number).filter(function(i){ return Number.isInteger(i) && i >= 0 && i < spotObjs.length; })));
+      if (arr.length) userPlan.days[d] = arr;
+    });
+  }
+}
+function saveUserPlan(){
+  try { localStorage.setItem(USER_PLAN_KEY, JSON.stringify(userPlan)); } catch (e) {}
+}
+function isFav(i){ return userPlan.fav.indexOf(i) >= 0; }
+function isVisited(i){ return !!userPlan.visited[i]; }
+function dayOfSpot(i){
+  for (const d in userPlan.days) if (userPlan.days[d].indexOf(i) >= 0) return d;
+  return '';
+}
+
+// ---- E-Bike-Einstellungen, Routen-Cache, Schätzung ----
+function bikeSettings(){
+  const range = Math.max(5, Math.min(300, +userCfg.bikeRangeKm || 60));
+  const speed = Math.max(8, Math.min(45, +userCfg.bikeSpeedKmh || 20));
+  const reserve = Math.max(0, Math.min(60, +userCfg.bikeReservePct || 20));
+  return {range: range, speed: speed, reserve: reserve, usable: range * (1 - reserve / 100)};
+}
+function homeKey(){
+  return userCfg.home ? (+userCfg.home.lat).toFixed(3) + ',' + (+userCfg.home.lon).toFixed(3) : '';
+}
+function loadRouteCache(){
+  routeCache = {};
+  try {
+    const s = JSON.parse(localStorage.getItem(ROUTE_CACHE_KEY) || 'null');
+    if (!s || s.homeKey !== homeKey() || !homeKey() || !s.spots || typeof s.spots !== 'object') return;
+    Object.keys(s.spots).forEach(function(k){
+      const v = s.spots[k];
+      if (v && isFinite(v.km) && +v.km > 0) routeCache[k] = {km: +v.km, ascend: v.ascend == null ? null : +v.ascend, ascendEst: !!v.ascendEst, est: !!v.est, at: +v.at || Date.now()};
+    });
+  } catch (e) { routeCache = {}; }
+}
+function saveRouteCache(){
+  try {
+    localStorage.setItem(ROUTE_CACHE_KEY, JSON.stringify({homeKey: homeKey(), spots: homeKey() ? routeCache : {}, at: Date.now()}));
+  } catch (e) {}
+}
+function bikeEstimate(i){
+  const r = routeCache[i];
+  if (!r || !userCfg.home) return null;
+  const s = bikeSettings();
+  const ascend = r.ascend == null ? 0 : Math.max(0, r.ascend);
+  const roundKm = r.km * 2 + ascend * 0.05;
+  const ratio = roundKm / s.usable;
+  let cls = 'red', label = 'nicht als Tagestour', color = '#c62828';
+  if (ratio <= 0.65) { cls = 'green'; label = 'locker'; color = '#2e7d32'; }
+  else if (ratio <= 1.0) { cls = 'yellow'; label = 'grenzwertig'; color = '#f9a825'; }
+  return {
+    km: r.km,
+    ascend: r.ascend,
+    ascendEst: !!r.ascendEst,
+    oneWayMin: r.km / s.speed * 60,
+    roundKm: roundKm,
+    ratio: ratio,
+    cls: cls,
+    label: label,
+    color: color,
+    batteryPct: Math.round(roundKm / s.range * 100),
+    usable: s.usable,
+    est: r.est
+  };
+}
+function bikeDurationSec(distMeters){
+  return (distMeters / 1000) / bikeSettings().speed * 3600;
+}
+function fetchJsonTimeout(url, ms){
+  const c = new AbortController();
+  const id = setTimeout(function(){ c.abort(); }, ms || 12000);
+  return fetch(url, {signal: c.signal}).then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).finally(function(){ clearTimeout(id); });
+}
+function sleep(ms){ return new Promise(function(resolve){ setTimeout(resolve, ms); }); }
+async function routeFetchRetry(url, ms, tries){
+  let last = null;
+  const n = tries || 3;
+  for (let attempt = 0; attempt < n; attempt++) {
+    try { return await fetchJsonTimeout(url, ms || 15000); }
+    catch (e) {
+      last = e;
+      if (!/429|HTTP 5\d\d/.test(String(e && e.message))) throw e;
+      await sleep(1400 * (attempt + 1));
+    }
+  }
+  throw last;
+}
+function bikeRouteUrl(points){
+  const coords = points.map(function(p){
+    const lat = (p.lat !== undefined && p.lat !== null) ? +p.lat : +p[0];
+    const lon = (p.lng !== undefined && p.lng !== null) ? +p.lng : ((p.lon !== undefined && p.lon !== null) ? +p.lon : +p[1]);
+    return lon.toFixed(6) + ',' + lat.toFixed(6);
+  }).join(';');
+  return 'https://routing.openstreetmap.de/routed-bike/route/v1/driving/' + coords +
+    '?overview=full&geometries=geojson&alternatives=false&steps=false';
+}
+async function bikeRouteRequest(points, maxElevPts){
+  const j = await routeFetchRetry(bikeRouteUrl(points), 15000, 3);
+  const rt = j && j.routes && j.routes[0];
+  if (!rt) throw new Error('no route');
+  const coords = (rt.geometry && rt.geometry.coordinates) || [];
+  const dist = +rt.distance, dur = +rt.duration;
+  if (!isFinite(dist) || dist <= 0) throw new Error('bad distance');
+  // Höhenmeter entlang der Route sampeln (Open-Meteo Elevation, nur Punkte)
+  const seen = {}, idxs = [];
+  if (coords.length) {
+    const n = Math.min(maxElevPts || 60, coords.length);
+    const div = Math.max(1, n - 1);
+    for (let k = 0; k < n; k++) {
+      const idx = Math.round(k * (coords.length - 1) / div);
+      if (!seen[idx]) { seen[idx] = 1; idxs.push(idx); }
+    }
+  }
+  let els = null;
+  if (idxs.length) {
+    try {
+      const lats = idxs.map(function(idx){ return coords[idx][1].toFixed(5); }).join(',');
+      const lons = idxs.map(function(idx){ return coords[idx][0].toFixed(5); }).join(',');
+      const ej = await fetchJsonTimeout('https://api.open-meteo.com/v1/elevation?latitude=' + lats + '&longitude=' + lons, 8000);
+      els = ej && ej.elevation ? ej.elevation : null;
+    } catch (e) { els = null; }
+  }
+  let ascend = 0, prev = null, hasEle = false, enriched = [];
+  idxs.forEach(function(idx, k){
+    const p = coords[idx];
+    const e = (els && els[k] != null && isFinite(+els[k])) ? +els[k] : null;
+    if (e != null) {
+      if (prev != null && e > prev) ascend += e - prev;
+      prev = e;
+      hasEle = true;
+      enriched.push([p[0], p[1], Math.round(e)]);
+    } else {
+      enriched.push([p[0], p[1]]);
+    }
+  });
+  return {
+    distance: dist,
+    duration: dur,
+    geom: {type: 'LineString', coordinates: enriched.length > 1 ? enriched : coords},
+    ascend: hasEle ? ascend : null
+  };
+}
+function bikePlanRoute(points){ return bikeRouteRequest(points, 24); }
+function missingRouteCount(){
+  let n = 0;
+  spotObjs.forEach(function(o, i){ if (!routeCache[i]) n++; });
+  return n;
+}
+function maybeComputeRoutes(){
+  if (!userCfg.home || missingRouteCount() === 0) return;
+  if (routesRunningKey === homeKey()) return;
+  computeAllRoutes(false);
+}
+async function computeAllRoutes(force){
+  if (!userCfg.home) return;
+  const key = homeKey();
+  if (!force && routesRunningKey === key) return;
+  const runId = ++activeRunId;
+  routesRunningKey = key;
+  if (force) routeCache = {};
+  const home = {lat: userCfg.home.lat, lon: userCfg.home.lon};
+  const todo = [];
+  spotObjs.forEach(function(o, i){ if (force || !routeCache[i]) todo.push(i); });
+  if (!todo.length) { routesRunningKey = ''; return; }
+  for (let p = 0; p < todo.length; p++) {
+    if (runId !== activeRunId) return;
+    const i = todo[p], o = spotObjs[i];
+    try {
+      const r = await bikeRouteRequest([home, {lat: o.lat, lon: o.lon}], 12);
+      if (runId !== activeRunId) return;
+      const km = r.distance / 1000;
+      if (!isFinite(km) || km <= 0) throw new Error('bad km');
+      routeCache[i] = {km: km, ascend: r.ascend, ascendEst: false, est: false, at: Date.now()};
+    } catch (e) {
+      if (runId !== activeRunId) return;
+      routeCache[i] = {km: distKm([home.lat, home.lon], [o.lat, o.lon]) * 1.3, ascend: null, ascendEst: false, est: true, at: Date.now()};
+    }
+    saveRouteCache();
+    if (upTab === 'ebike') renderEbikeRows();
+    if (upTab === 'now') renderNowRows();
+    if (typeof rebuildSpotList === 'function') rebuildSpotList();
+    if (p < todo.length - 1) await sleep(550);
+  }
+  if (runId === activeRunId) routesRunningKey = '';
+}
+
+// ---- Private Basis ----
+function isHomePoint(lat, lon){
+  const h = userCfg.home;
+  if (!h) return false;
+  return distKm([lat, lon], [h.lat, h.lon]) < 0.05;
+}
+function planPublicPts(pts){
+  return pts.filter(function(p){ return !isHomePoint(p.lat, p.lng); });
+}
+function finishPickBase(){
+  homePickMode = false;
+  const m = document.getElementById('map');
+  if (m) m.style.cursor = '';
+  const hint = document.getElementById('pickhint');
+  if (hint) hint.classList.remove('on');
+}
+function startPickBase(){
+  closeUserPanel();
+  if (window.innerWidth <= 640 && typeof closeSheet === 'function') closeSheet();
+  homePickMode = true;
+  const m = document.getElementById('map');
+  if (m) m.style.cursor = 'crosshair';
+  const hint = document.getElementById('pickhint');
+  if (hint) hint.classList.add('on');
+}
+function setHome(latlng){
+  const lat = +latlng.lat;
+  const lon = +(latlng.lng !== undefined ? latlng.lng : latlng.lon);
+  if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return;
+  userCfg.home = {lat: lat, lon: lon};
+  routeCache = {};
+  routesRunningKey = '';
+  activeRunId++;
+  saveUserCfg();
+  saveRouteCache();
+  finishPickBase();
+  if (typeof rebuildSpotList === 'function') rebuildSpotList();
+  computeAllRoutes(true);
+  openUserPanel('ebike');
+}
+function setHomeFromMap(latlng){ setHome(latlng); }
+function setHomeFromGPS(){
+  if (typeof userPos !== 'undefined' && userPos) { setHome(userPos); return; }
+  if (!navigator.geolocation) { alert('GPS nicht verfügbar.'); return; }
+  map.once('locationfound', function(e){ setHome(e.latlng); });
+  map.locate({setView: false, enableHighAccuracy: true, watch: false});
+}
+
+// ---- Spot-Markierungen / Popup-Erweiterungen / Liste ----
+function applySpotStyle(i){
+  const o = spotObjs[i];
+  if (!o) return;
+  const cls = 'spot' + (isVisited(i) ? ' visited' : '') + (isFav(i) ? ' fav' : '');
+  if (o.marker) {
+    o.marker.setIcon(L.divIcon({className: '', html: '<div class="' + cls + '">' + (i + 1) + '</div>', iconSize: [24, 24], iconAnchor: [12, 12]}));
+    if (o.marker.isPopupOpen()) o.marker.setPopupContent(spotPopup(o, i));
+  }
+}
+function refreshPlanUI(){
+  spotObjs.forEach(function(o, i){ applySpotStyle(i); });
+  if (typeof rebuildSpotList === 'function') rebuildSpotList();
+  if (userPanelEl && userPanelEl.classList.contains('on')) renderUserPanel();
+}
+function toggleFav(i){
+  if (!spotObjs[i]) return;
+  const p = userPlan.fav.indexOf(i);
+  if (p >= 0) userPlan.fav.splice(p, 1); else userPlan.fav.push(i);
+  saveUserPlan();
+  refreshPlanUI();
+}
+function toggleVisited(i){
+  if (!spotObjs[i]) return;
+  if (userPlan.visited[i]) delete userPlan.visited[i]; else userPlan.visited[i] = true;
+  saveUserPlan();
+  refreshPlanUI();
+}
+function userPopupExtra(i){
+  const day = dayOfSpot(i);
+  return '<div class="plinks" style="margin-top:5px">' +
+    '<a href="#" data-fav-toggle="' + i + '">' + (isFav(i) ? '★ Gemerkt' : '☆ Merken') + '</a> &nbsp;·&nbsp; ' +
+    '<a href="#" data-vis-toggle="' + i + '">' + (isVisited(i) ? '✓ Besucht' : '○ Besucht') + '</a>' +
+    (day ? ' · 📅 ' + fmtDayLabel(day) : '') + '</div>';
+}
+function userSpotListLabel(i, d){
+  const o = spotObjs[i];
+  if (!o) return '';
+  const est = bikeEstimate(i);
+  const pre = (isVisited(i) ? '✓ ' : '') + (isFav(i) ? '★ ' : '');
+  const distTxt = est ? ('~' + fmtKm(est.km) + ' km E-Bike') : (d.toFixed(0) + ' km Luftlinie');
+  return pre + (i + 1) + '. ' + o.name + ' · ' + distTxt;
+}
+function bikeRouteLink(o){
+  const h = userCfg.home;
+  let u = 'https://www.google.com/maps/dir/?api=1&destination=' + o.lat + ',' + o.lon + '&travelmode=bicycling';
+  if (h) u += '&origin=' + h.lat.toFixed(5) + ',' + h.lon.toFixed(5);
+  return '<a href="' + u + '" target="_blank" rel="noopener">🚲 E-Bike-Route</a>';
+}
+// Spot-Auswahl: mit Basis nach E-Bike-Distanz sortieren
+rebuildSpotList = function(){
+  if (!spotsel || !spotObjs.length) return;
+  const hasHome = !!(userCfg.home && routeCache && Object.keys(routeCache).length);
+  const c = userPos || map.getCenter();
+  const list = spotObjs.map(function(o, i){
+    return {i: i, o: o, d: distKm([c.lat, c.lng], [o.lat, o.lon]), r: (routeCache[i] && isFinite(routeCache[i].km)) ? routeCache[i].km : null};
+  });
+  if (hasHome) {
+    list.sort(function(a, b){ if (a.r == null && b.r == null) return a.i - b.i; if (a.r == null) return 1; if (b.r == null) return -1; return a.r - b.r || a.i - b.i; });
+  } else {
+    list.sort(function(a, b){ return a.d - b.d; });
+  }
+  const from = hasHome ? 'ab Basis (E-Bike)' : (userPos ? 'ab dir' : 'ab Kartenmitte');
+  spotsel.innerHTML = '<option value="">Spot wählen … (' + from + ')</option>' + list.map(function(x){
+    return '<option value="' + x.i + '">' + userSpotListLabel(x.i, x.d) + '</option>';
+  }).join('');
+};
+document.addEventListener('click', function(e){
+  const f = e.target.closest ? e.target.closest('[data-fav-toggle]') : null;
+  if (f) { e.preventDefault(); toggleFav(+f.dataset.favToggle); return; }
+  const v = e.target.closest ? e.target.closest('[data-vis-toggle]') : null;
+  if (v) { e.preventDefault(); toggleVisited(+v.dataset.visToggle); return; }
+});
+
+// ---- Tagesplaner ----
+function ensureDailyForecast(){
+  if (dailyForecast !== null || dailyPending) return;
+  dailyPending = true;
+  const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + FC_LAT + '&longitude=' + FC_LON +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max&timezone=Atlantic%2FCanary&forecast_days=16';
+  fetchJsonTimeout(u, 12000).then(function(j){
+    const dd = j && j.daily, m = {};
+    if (dd && dd.time) dd.time.forEach(function(t, ix){
+      m[t] = {code: dd.weather_code[ix], tmax: dd.temperature_2m_max[ix], tmin: dd.temperature_2m_min[ix], gust: dd.wind_gusts_10m_max[ix]};
+    });
+    dailyForecast = m;
+  }).catch(function(){ dailyForecast = {}; }).finally(function(){
+    dailyPending = false;
+    if (upTab === 'days') renderUserPanel();
+  });
+}
+function ensureSpotForecast(i){
+  if (spotForecastCache[i] || spotForecastPending[i]) return;
+  spotForecastPending[i] = true;
+  const o = spotObjs[i];
+  const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + o.lat.toFixed(5) + '&longitude=' + o.lon.toFixed(5) +
+    '&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,visibility&timezone=Atlantic%2FCanary&forecast_days=16';
+  fetchJsonTimeout(u, 15000).then(function(j){
+    spotForecastCache[i] = {at: Date.now(), hours: (j && j.hourly) || null};
+  }).catch(function(){
+    spotForecastCache[i] = {at: Date.now(), hours: null, err: true};
+  }).finally(function(){
+    delete spotForecastPending[i];
+    if (upTab === 'days') renderUserPanel();
+  });
+}
+function hourScore(g, pr, vis){
+  if (g >= DRONE.maxWindKmh || pr >= 1 || vis < 4000) return 0;
+  if (g >= DRONE.warnWindKmh || pr >= 0.2 || vis < 8000) return 1;
+  return 2;
+}
+function spotDayWindow(i, ds){
+  const fc = spotForecastCache[i];
+  if (!fc || !fc.hours) return null;
+  const h = fc.hours, t = h.time || [];
+  let bestStart = -1, bestLen = 0, runStart = -1, runLen = 0, maxGust = null;
+  for (let k = 0; k < t.length; k++) {
+    if (t[k].slice(0, 10) !== ds) continue;
+    const hh = parseInt(t[k].slice(11, 13), 10);
+    if (hh < 7 || hh > 19) continue;
+    const g = Math.round(h.wind_gusts_10m[k]);
+    if (maxGust === null || g > maxGust) maxGust = g;
+    const pr = Number(h.precipitation ? h.precipitation[k] : 0);
+    const vis = Number(h.visibility ? h.visibility[k] : 20000);
+    if (hourScore(g, pr, vis) === 2) {
+      if (runStart < 0) { runStart = k; runLen = 0; }
+      runLen++;
+      if (runLen > bestLen) { bestLen = runLen; bestStart = runStart; }
+    } else {
+      runStart = -1; runLen = 0;
+    }
+  }
+  if (maxGust === null) return null;
+  let bestGust = null;
+  if (bestLen) {
+    for (let k = bestStart; k < bestStart + bestLen && k < t.length; k++) {
+      const g = Math.round(h.wind_gusts_10m[k]);
+      if (bestGust === null || g > bestGust) bestGust = g;
+    }
+  }
+  const sTxt = bestLen ? t[bestStart].slice(11, 13) : null;
+  const eTxt = bestLen ? t[Math.min(bestStart + bestLen, t.length - 1)].slice(11, 13) : null;
+  return {maxGust: maxGust, bestGust: bestGust, bestLen: bestLen, bestStart: sTxt, bestEnd: eTxt};
+}
+function assignSpotToDay(i, ds){
+  if (!spotObjs[i] || !/^\d{4}-\d{2}-\d{2}$/.test(ds)) return;
+  Object.keys(userPlan.days).forEach(function(d){
+    userPlan.days[d] = userPlan.days[d].filter(function(x){ return x !== i; });
+    if (!userPlan.days[d].length) delete userPlan.days[d];
+  });
+  if (!userPlan.days[ds]) userPlan.days[ds] = [];
+  userPlan.days[ds].push(i);
+  saveUserPlan();
+  refreshPlanUI();
+}
+function removeSpotFromDay(i, ds){
+  if (!userPlan.days[ds]) return;
+  userPlan.days[ds] = userPlan.days[ds].filter(function(x){ return x !== i; });
+  if (!userPlan.days[ds].length) delete userPlan.days[ds];
+  saveUserPlan();
+  refreshPlanUI();
+}
+function dayTour(ds){
+  const arr = (userPlan.days[ds] || []).filter(function(i){ return spotObjs[i]; });
+  if (!arr.length) return;
+  startTour(arr, true);
+}
+
+// ---- Spot-Ranking "Jetzt" ----
+function buildRanking(){
+  if (!rankingWx) return [];
+  const now = new Date();
+  return spotObjs.map(function(o, i){
+    const cu = rankingWx[i];
+    if (!cu) return null;
+    const v = legalVerdict(L.latLng(o.lat, o.lon));
+    const gust = Math.round(cu.wind_gusts_10m != null ? cu.wind_gusts_10m : (cu.wind_speed_10m || 0));
+    const rain = Number(cu.precipitation || 0);
+    const vis = Number(cu.visibility != null ? cu.visibility : 20000);
+    let status = 2, label = 'startklar', color = '#2e7d32';
+    if (v.blocked) { status = -1; label = 'gesperrt'; color = v.color; }
+    else if (gust >= DRONE.maxWindKmh || rain >= 1 || vis < 4000) { status = 0; label = 'nicht starten'; color = '#c62828'; }
+    else if (gust >= DRONE.warnWindKmh || rain >= 0.2 || vis < 8000) { status = 1; label = 'Vorsicht'; color = '#f9a825'; }
+    if (status === 2 && v.hits && v.hits.length) { status = 1; label = 'Vorsicht (Zone)'; color = v.color || '#f9a825'; }
+    else if (status === 1 && v.hits && v.hits.length) { label = 'Vorsicht (Zone)'; }
+    let daylight = '';
+    try {
+      const st = SunCalc.getTimes(now, o.lat, o.lon);
+      const mins = Math.round((st.sunset - now) / 60000);
+      if (mins <= 0) {
+        daylight = 'Nacht';
+        if (status === 2) { status = 1; label = 'Nacht'; color = '#546e7a'; }
+      } else if (mins < 45) {
+        daylight = 'nur noch ' + mins + ' min Licht';
+        if (status === 2) { status = 1; label = 'wenig Licht'; color = '#f9a825'; }
+      }
+    } catch (e) {}
+    const est = bikeEstimate(i);
+    let score = status * 1000 - (est ? Math.min(est.oneWayMin, 180) : 60);
+    if (est) {
+      if (est.cls === 'green') score += 80;
+      else if (est.cls === 'red') score -= 150;
+    } else score -= 100;
+    return {i: i, o: o, v: v, cu: cu, gust: gust, rain: rain, vis: vis, status: status, label: label, color: color, daylight: daylight, est: est, score: score};
+  }).filter(Boolean).sort(function(a, b){ return b.score - a.score || a.gust - b.gust; });
+}
+async function loadRanking(){
+  if (rankingLoading) return;
+  rankingLoading = true;
+  rankingError = '';
+  if (upTab === 'now') renderNowRows();
+  try {
+    const lats = spotObjs.map(function(o){ return o.lat.toFixed(4); }).join(',');
+    const lons = spotObjs.map(function(o){ return o.lon.toFixed(4); }).join(',');
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + lats + '&longitude=' + lons +
+      '&current=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,visibility&timezone=Atlantic%2FCanary';
+    const j = await fetchJsonTimeout(u, 15000);
+    const arr = Array.isArray(j) ? j : [j];
+    rankingWx = spotObjs.map(function(o, i){ return (arr[i] && arr[i].current) ? arr[i].current : null; });
+    rankingAt = Date.now();
+  } catch (e) {
+    rankingError = e && e.message ? e.message : 'Fehler';
+    rankingWx = null;
+  }
+  rankingLoading = false;
+  if (upTab === 'now') renderNowRows();
+}
+
+// ---- Multi-Spot-Tour ab Basis ----
+function optimizeSpotOrder(indices, start){
+  const remaining = indices.slice();
+  const ordered = [];
+  let cur = start ? {lat: start.lat, lon: start.lon} : null;
+  while (remaining.length) {
+    let bestPos = 0, bestD = Infinity;
+    for (let pos = 0; pos < remaining.length; pos++) {
+      const o = spotObjs[remaining[pos]];
+      const d = cur ? distKm([cur.lat, cur.lon], [o.lat, o.lon]) : 0;
+      if (d < bestD) { bestD = d; bestPos = pos; }
+    }
+    const idx = remaining.splice(bestPos, 1)[0];
+    ordered.push(idx);
+    const o = spotObjs[idx];
+    cur = {lat: o.lat, lon: o.lon};
+  }
+  return ordered;
+}
+function startTour(indices, returnToBase){
+  const clean = indices.filter(function(i){ return spotObjs[i]; });
+  if (!clean.length) return;
+  const home = userCfg.home;
+  if (!home && clean.length < 2) { alert('Bitte zuerst eine Basis setzen oder mindestens zwei Spots wählen, damit eine Route entsteht.'); return; }
+  const order = optimizeSpotOrder(clean, home);
+  clearPlan();
+  planType = 'bike';
+  document.querySelectorAll('.planmodes button').forEach(function(x){ x.classList.toggle('on', x.dataset.m === 'bike'); });
+  function pushPoint(lat, lon){
+    const ll = L.latLng(lat, lon);
+    planPts.push(ll);
+    planMarks.push(planMarker(planPts.length, ll));
+  }
+  if (home) pushPoint(home.lat, home.lon);
+  order.forEach(function(i){ pushPoint(spotObjs[i].lat, spotObjs[i].lon); });
+  if (home && returnToBase !== false) pushPoint(home.lat, home.lon);
+  updatePlan();
+  if (!planMode) togglePlan();
+  closeUserPanel();
+  if (window.innerWidth <= 640 && typeof closeSheet === 'function') closeSheet();
+}
+
+// ---- Panel-Rendering ----
+function openUserPanel(tab){
+  if (tab) upTab = tab;
+  if (window.innerWidth <= 640 && typeof closeSheet === 'function') closeSheet();
+  if (userPanelEl) userPanelEl.classList.add('on');
+  if (upBgEl) upBgEl.classList.add('on');
+  renderUserPanel();
+}
+function closeUserPanel(){
+  if (userPanelEl) userPanelEl.classList.remove('on');
+  if (upBgEl) upBgEl.classList.remove('on');
+}
+let lastRenderedTab = '';
+function renderUserPanel(){
+  const body = document.getElementById('up-body');
+  if (!body) return;
+  const prevTab = lastRenderedTab;
+  const st = userPanelEl ? userPanelEl.scrollTop : 0;
+  lastRenderedTab = upTab;
+  document.querySelectorAll('.up-tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === upTab); });
+  if (upTab === 'ebike') renderEbikeTab(body);
+  else if (upTab === 'days') renderDaysTab(body);
+  else renderNowTab(body);
+  if (userPanelEl) userPanelEl.scrollTop = (prevTab === upTab) ? st : 0;
+}
+function renderEbikeTab(body){
+  const s = bikeSettings();
+  let baseHtml;
+  if (userCfg.home) {
+    baseHtml = '<div class="up-progress">📍 Basis gesetzt (nur auf diesem Gerät): <b>' + userCfg.home.lat.toFixed(4) + ', ' + userCfg.home.lon.toFixed(4) + '</b></div>';
+  } else {
+    baseHtml = '<div class="up-empty">Noch keine Basis gesetzt. Setze dein Apartment/zuhause lokal – es wird nirgends veröffentlicht oder in Links übernommen.</div>';
+  }
+  body.innerHTML = '<div class="up-sec"><h3>Meine Basis</h3>' + baseHtml +
+    '<div><button class="up-btn" data-act="base-center">Basis = Kartenmitte</button>' +
+    '<button class="up-btn" data-act="base-gps">Basis = mein Standort</button>' +
+    '<button class="up-btn g" data-act="base-pick">Basis per Karte wählen</button>' +
+    (userCfg.home ? '<button class="up-btn gray" data-act="base-clear">Basis löschen</button>' : '') + '</div></div>' +
+    '<div class="up-sec"><h3>E-Bike &amp; Akku</h3>' +
+    '<div class="up-row"><label>Akku-Reichweite voll (km)</label><input class="up-num" id="cfgRange" type="number" min="5" max="300" step="1" value="' + s.range + '"></div>' +
+    '<div class="up-row"><label>Ø Reisegeschwindigkeit (km/h)</label><input class="up-num" id="cfgSpeed" type="number" min="8" max="45" step="1" value="' + s.speed + '"></div>' +
+    '<div class="up-row"><label>Akku-Reserve (%)</label><input class="up-num" id="cfgReserve" type="number" min="0" max="60" step="1" value="' + s.reserve + '"></div>' +
+    '<div class="up-note">Nutzbar für Touren: <b>' + fmtKm(s.usable) + ' km</b> (Reichweite minus Reserve). Schätzung: Hin- &amp; Rückweg plus Höhenmeter-Zuschlag (1 hm ≈ 0,05 km).</div></div>' +
+    '<div class="up-sec"><h3>Reichweite ab Basis</h3><div id="ebikeRows" class="up-list"></div>' +
+    '<button class="up-btn" data-act="routes-refresh">Routen neu laden</button>' +
+    '<div class="up-note">Routenberechnung: FOSSGIS/OpenStreetMap (Fahrrad-Profil), Höhen aus Open-Meteo. „Routen neu laden“ nimmt neue Werte oder eine Schätzung erneut auf.</div></div>';
+  renderEbikeRows();
+  if (userCfg.home) maybeComputeRoutes();
+}
+function renderEbikeRows(){
+  const el = document.getElementById('ebikeRows');
+  if (!el) return;
+  if (!userCfg.home) {
+    el.innerHTML = '<div class="up-empty">Basis setzen, dann werden Routen, Fahrzeit und Reichweite berechnet.</div>';
+    return;
+  }
+  const arr = spotObjs.map(function(o, i){ return {o: o, i: i, est: bikeEstimate(i)}; }).sort(function(a, b){
+    if (!a.est && !b.est) return a.i - b.i;
+    if (!a.est) return 1;
+    if (!b.est) return -1;
+    return a.est.roundKm - b.est.roundKm || a.i - b.i;
+  });
+  let html = '';
+  arr.forEach(function(x){
+    const est = x.est, o = x.o, i = x.i;
+    const nm = '<span class="nm" data-goto-spot="' + i + '">' + (i + 1) + '. ' + esc(o.name) + '</span>';
+    if (!est) {
+      html += '<div class="up-spot"><span class="up-dot" style="background:#b0bec5"></span><div class="up-main">' + nm + '<span class="meta">Route wird berechnet …</span></div></div>';
+      return;
+    }
+    const parts = [];
+    parts.push('Hin ~' + fmtKm(est.km) + ' km · ' + Math.round(est.oneWayMin) + ' min');
+    parts.push(est.ascend == null ? 'Höhen nicht verfügbar' : ('↑ ' + Math.round(est.ascend) + ' hm' + (est.ascendEst ? ' (grob)' : '')));
+    parts.push('Rückweg-Akku ~' + est.batteryPct + ' %');
+    if (est.est) parts.push('(Luftlinie geschätzt)');
+    html += '<div class="up-spot"><span class="up-dot" style="background:' + est.color + '"></span><div class="up-main">' + nm +
+      ' <span class="up-badge" style="background:' + est.color + '">' + est.label + '</span><span class="meta">' + parts.join(' · ') + '</span></div>' +
+      '<div class="acts"><button data-tour-add="' + i + '" title="Tour ab Basis (hin &amp; zurück)">🗺</button></div></div>';
+  });
+  el.innerHTML = html;
+}
+function renderDaysTab(body){
+  const tr = tripRange();
+  const hasForecastDay = tr.days.some(function(d){ const diff = dayDiffFromToday(fmtYMD(d)); return diff >= 0 && diff <= 15; });
+  if (hasForecastDay && dailyForecast === null && !dailyPending) ensureDailyForecast();
+  if (hasForecastDay) {
+    tr.days.forEach(function(day){
+      const ds = fmtYMD(day), diff = dayDiffFromToday(ds);
+      if (diff < 0 || diff > 15) return;
+      (userPlan.days[ds] || []).forEach(function(i){
+        if (!spotForecastCache[i] && !spotForecastPending[i]) ensureSpotForecast(i);
+      });
+    });
+  }
+  const visitedCount = Object.keys(userPlan.visited).filter(function(k){ return userPlan.visited[k]; }).length;
+  let html = '<div class="up-sec"><h3>Reisezeitraum</h3><div class="up-row">' +
+    '<label>Start <input class="up-date" id="cfgStart" type="date" value="' + fmtYMD(tr.start) + '"></label>' +
+    '<label>Ende <input class="up-date" id="cfgEnd" type="date" value="' + fmtYMD(tr.end) + '"></label></div>' +
+    '<div class="up-note">Ändert Reise-Vorhersage, Sonnenzeiten und Tagesplaner. Standard: 5.–13. Januar.</div>' +
+    '<div class="up-progress">✓ <b>' + visitedCount + ' von ' + spotObjs.length + '</b> Spots besucht · ★ <b>' + userPlan.fav.length + '</b> gemerkt</div></div>';
+
+  html += '<div class="up-sec"><h3>Tage</h3>';
+  tr.days.forEach(function(day){
+    const ds = fmtYMD(day), diff = dayDiffFromToday(ds);
+    const dd = String(day.getDate()).padStart(2, '0') + '.' + String(day.getMonth() + 1).padStart(2, '0') + '.';
+    let wHtml = '';
+    if (diff < 0) wHtml = '<span class="dw">vorbei</span>';
+    else if (diff > 15) wHtml = '<span class="dw">Vorhersage ab 16 Tagen vorher</span>';
+    else if (dailyForecast === null) wHtml = '<span class="dw">Wetter lädt …</span>';
+    else {
+      const w = dailyForecast[ds];
+      if (w) {
+        const gc = w.gust < DRONE.warnWindKmh ? '#2e7d32' : (w.gust < DRONE.maxWindKmh ? '#f9a825' : '#c62828');
+        wHtml = '<span class="dw">' + wxIcon(w.code) + ' ' + Math.round(w.tmax) + '°/' + Math.round(w.tmin) + '° · <b style="color:' + gc + '">Böen ' + Math.round(w.gust) + '</b></span>';
+      } else wHtml = '<span class="dw">keine Vorhersage</span>';
+    }
+    const arr = (userPlan.days[ds] || []).filter(function(i){ return spotObjs[i]; });
+    const chips = arr.length ? arr.map(function(i){
+      return '<span class="up-chip">' + (i + 1) + '. ' + esc(spotObjs[i].name) + ' <button data-chip-remove data-day="' + ds + '" data-idx="' + i + '" title="Entfernen">×</button></span>';
+    }).join('') : '<div class="up-empty">Noch kein Spot eingeplant.</div>';
+    let win = '';
+    arr.forEach(function(i){
+      const o = spotObjs[i];
+      if (diff < 0) return;
+      if (diff > 15) { win += '<div class="up-note">' + (i + 1) + '. ' + esc(o.name) + ': Flugfenster erscheint, sobald der Tag im 16-Tage-Fenster liegt.</div>'; return; }
+      const fc = spotForecastCache[i];
+      if (!fc) { win += '<div class="up-note">' + (i + 1) + '. ' + esc(o.name) + ': Flugfenster lädt …</div>'; return; }
+      if (!fc.hours) { win += '<div class="up-note">' + (i + 1) + '. ' + esc(o.name) + ': Vorhersage nicht verfügbar.</div>'; return; }
+      const w = spotDayWindow(i, ds);
+      if (!w) { win += '<div class="up-note">' + (i + 1) + '. ' + esc(o.name) + ': keine Stundenwerte.</div>'; return; }
+      let txt;
+      if (w.bestLen >= 1) txt = '✅ Flugfenster ' + w.bestStart + '–' + w.bestEnd + ' Uhr · Böen max ' + w.bestGust + ' km/h' + (w.bestGust < w.maxGust ? ' (Tagesmax ' + w.maxGust + ')' : '');
+      else if (w.maxGust < DRONE.maxWindKmh) txt = '⚠ Kein grünes Fenster (Regen/Sicht prüfen) · Böen bis ' + w.maxGust + ' km/h';
+      else txt = '⛔ Kein gutes Fenster · Böen bis ' + w.maxGust + ' km/h';
+      win += '<div class="up-note"><b>' + (i + 1) + '. ' + esc(o.name) + ':</b> ' + txt + '</div>';
+    });
+    const opts = spotObjs.map(function(o, i){
+      const here = arr.indexOf(i) >= 0;
+      const marks = (isFav(i) ? ' ★' : '') + (isVisited(i) ? ' ✓' : '');
+      return '<option value="' + i + '"' + (here ? ' disabled' : '') + '>' + (i + 1) + '. ' + esc(o.name) + marks + '</option>';
+    }).join('');
+    html += '<div class="up-day"><div class="dh"><span>' + UP_DAY_NAMES[day.getDay()] + ', ' + dd + '</span>' + wHtml + '</div>' +
+      '<div>' + chips + '</div>' + win +
+      '<div class="up-row" style="margin-top:5px"><select class="up-select" data-day-add="' + ds + '"><option value="">Spot hinzufügen …</option>' + opts + '</select>' +
+      (arr.length ? '<button class="up-btn g" data-day-tour="' + ds + '">🗺 Tour</button>' : '') + '</div></div>';
+  });
+  html += '</div>';
+
+  html += '<div class="up-sec"><h3>Spots: merken &amp; besucht</h3><div class="up-list">';
+  spotObjs.forEach(function(o, i){
+    const day = dayOfSpot(i), est = bikeEstimate(i);
+    const metaParts = [];
+    if (day) metaParts.push('📅 ' + fmtDayLabel(day));
+    if (est) metaParts.push('~' + fmtKm(est.km) + ' km E-Bike');
+    else if (!userCfg.home) metaParts.push('Basis fehlt für E-Bike-Reichweite');
+    else metaParts.push('Route lädt …');
+    html += '<div class="up-spot"><span class="up-dot" style="background:' + (isVisited(i) ? '#546e7a' : (isFav(i) ? '#ffb300' : '#0a7d3c')) + '"></span>' +
+      '<div class="up-main"><span class="nm" data-goto-spot="' + i + '">' + (i + 1) + '. ' + esc(o.name) + '</span><span class="meta">' + metaParts.join(' · ') + '</span></div>' +
+      '<div class="acts"><button data-fav="' + i + '" class="' + (isFav(i) ? 'on' : '') + '" title="Merken">' + (isFav(i) ? '★' : '☆') + '</button>' +
+      '<button data-vis="' + i + '" class="' + (isVisited(i) ? 'done' : '') + '" title="Besucht">✓</button></div></div>';
+  });
+  html += '</div><div class="up-note">Stern = Merkliste, Haken = besucht. Zuweisung zu Tagen oben in der Tagesliste. Alles nur lokal auf diesem Gerät.</div></div>';
+  body.innerHTML = html;
+}
+function renderNowTab(body){
+  body.innerHTML = '<div class="up-sec"><h3>Wo lohnt es sich jetzt?</h3>' +
+    '<div class="up-note">Bewertet mit Windlimit ' + DRONE.maxWindKmh.toFixed(1).replace('.', ',') + ' km/h (' + DRONE.name + '), Regen, Sicht, Tageslicht und E-Bike-Fahrzeit ab deiner Basis. Tippe auf einen Spot zum Öffnen.</div>' +
+    '<div class="up-row"><button class="up-btn" data-act="ranking-refresh">Ranking aktualisieren</button><span class="up-note" id="rankingTime"></span></div>' +
+    '<div id="nowRows" class="up-list"></div></div>';
+  renderNowRows();
+  if (userCfg.home) maybeComputeRoutes();
+  if (!rankingWx && !rankingLoading) loadRanking();
+}
+function renderNowRows(){
+  const el = document.getElementById('nowRows');
+  if (!el) return;
+  const tm = document.getElementById('rankingTime');
+  if (tm) tm.textContent = rankingAt ? ('Stand ' + new Date(rankingAt).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) + ' Uhr') : '';
+  if (!rankingWx) {
+    if (rankingLoading) el.innerHTML = '<div class="up-empty">Wetter für alle Spots wird geladen …</div>';
+    else if (rankingError) el.innerHTML = '<div class="up-empty">Ranking nicht verfügbar (' + esc(rankingError) + '). <button class="up-btn" data-act="ranking-refresh">Erneut versuchen</button></div>';
+    else el.innerHTML = '<div class="up-empty">Ranking wird geladen …</div>';
+    return;
+  }
+  const rows = buildRanking();
+  if (!rows.length) { el.innerHTML = '<div class="up-empty">Keine Daten.</div>'; return; }
+  let html = '';
+  rows.forEach(function(r, idx){
+    const est = r.est, meta = [];
+    meta.push('💨 Böen ' + r.gust + ' km/h');
+    meta.push('👁 ' + Math.round(r.vis / 1000) + ' km');
+    if (est) meta.push('🚲 ' + Math.round(est.oneWayMin) + ' min ab Basis · ' + est.label);
+    else if (userCfg.home) meta.push('🚲 Route lädt …');
+    else meta.push('🚲 Basis fehlt');
+    if (r.daylight) meta.push('☀ ' + r.daylight);
+    if (!r.v.blocked && r.v.hits && r.v.hits.length) meta.push('ℹ Zone prüfen');
+    html += '<div class="up-spot"><span class="up-dot" style="background:' + r.color + '"></span><div class="up-main">' +
+      '<span class="nm" data-goto-spot="' + r.i + '">#' + (idx + 1) + ' · ' + (r.i + 1) + '. ' + esc(r.o.name) + '</span> ' +
+      '<span class="up-badge" style="background:' + r.color + '">' + r.label + '</span><span class="meta">' + meta.join(' · ') + '</span></div></div>';
+  });
+  el.innerHTML = html;
+}
+
+// ---- Fokus, Daten löschen ----
+function focusSpot(i){
+  const o = spotObjs[i];
+  if (!o) return;
+  closeUserPanel();
+  if (window.innerWidth <= 640 && typeof closeSheet === 'function') closeSheet();
+  map.flyTo([o.lat, o.lon], 14, {duration: 0.8});
+  setTimeout(function(){ o.marker.openPopup(); }, 700);
+}
+function clearLocalUserData(){
+  if (!confirm('Alle lokalen Plandaten (Basis, E-Bike-Einstellungen, Merkliste, Tagesplan, Routen-Cache) von diesem Gerät löschen?')) return;
+  try { [USER_CFG_KEY, USER_PLAN_KEY, ROUTE_CACHE_KEY].forEach(function(k){ localStorage.removeItem(k); }); } catch (e) {}
+  userCfg = Object.assign({}, DEFAULT_USER_CFG);
+  userPlan = {fav: [], visited: {}, days: {}};
+  routeCache = {};
+  routesRunningKey = '';
+  activeRunId++;
+  rankingWx = null; rankingAt = 0; rankingError = ''; rankingLoading = false;
+  dailyForecast = null; dailyPending = false; spotForecastCache = {}; spotForecastPending = {};
+  finishPickBase();
+  spotObjs.forEach(function(o, i){ applySpotStyle(i); });
+  if (typeof rebuildSpotList === 'function') rebuildSpotList();
+  if (typeof updForecast === 'function') updForecast();
+  if (userPanelEl && userPanelEl.classList.contains('on')) renderUserPanel();
+}
+
+// ---- Event-Delegation im Panel ----
+if (userPanelEl) {
+  userPanelEl.addEventListener('click', function(e){
+    const el = e.target.closest ? e.target.closest('[data-act],[data-goto-spot],[data-tour-add],[data-fav],[data-vis],[data-chip-remove],[data-day-tour]') : null;
+    if (!el) return;
+    if (el.dataset.act) {
+      const act = el.dataset.act;
+      if (act === 'base-center') { setHome(map.getCenter()); }
+      else if (act === 'base-gps') { setHomeFromGPS(); }
+      else if (act === 'base-pick') { startPickBase(); }
+      else if (act === 'base-clear') { userCfg.home = null; routeCache = {}; routesRunningKey = ''; activeRunId++; saveUserCfg(); saveRouteCache(); if (typeof rebuildSpotList === 'function') rebuildSpotList(); renderUserPanel(); }
+      else if (act === 'routes-refresh') { computeAllRoutes(true); renderEbikeRows(); }
+      else if (act === 'ranking-refresh') { rankingWx = null; rankingAt = 0; rankingError = ''; renderNowRows(); loadRanking(); }
+      return;
+    }
+    if (el.dataset.gotoSpot !== undefined) { focusSpot(+el.dataset.gotoSpot); return; }
+    if (el.dataset.tourAdd !== undefined) { startTour([+el.dataset.tourAdd], true); return; }
+    if (el.dataset.fav !== undefined) { toggleFav(+el.dataset.fav); return; }
+    if (el.dataset.vis !== undefined) { toggleVisited(+el.dataset.vis); return; }
+    if (el.dataset.chipRemove !== undefined) { removeSpotFromDay(+el.dataset.idx, el.dataset.day); return; }
+    if (el.dataset.dayTour !== undefined) { dayTour(el.dataset.dayTour); return; }
+  });
+  userPanelEl.addEventListener('change', function(e){
+    const t = e.target;
+    if (!t) return;
+    if (t.id === 'cfgStart' || t.id === 'cfgEnd') {
+      if (!parseYMD(t.value)) return;
+      if (t.id === 'cfgStart') userCfg.tripStart = t.value; else userCfg.tripEnd = t.value;
+      if (parseYMD(userCfg.tripEnd) < parseYMD(userCfg.tripStart)) {
+        if (t.id === 'cfgStart') userCfg.tripEnd = t.value; else userCfg.tripStart = t.value;
+      }
+      saveUserCfg();
+      if (typeof updForecast === 'function') updForecast();
+      renderUserPanel();
+      return;
+    }
+    if (t.id === 'cfgRange') { userCfg.bikeRangeKm = clampNum(t.value, 5, 300, DEFAULT_USER_CFG.bikeRangeKm); saveUserCfg(); renderUserPanel(); return; }
+    if (t.id === 'cfgSpeed') { userCfg.bikeSpeedKmh = clampNum(t.value, 8, 45, DEFAULT_USER_CFG.bikeSpeedKmh); saveUserCfg(); renderUserPanel(); return; }
+    if (t.id === 'cfgReserve') { userCfg.bikeReservePct = clampNum(t.value, 0, 60, DEFAULT_USER_CFG.bikeReservePct); saveUserCfg(); renderUserPanel(); return; }
+    if (t.dataset && t.dataset.dayAdd !== undefined && t.value !== '') { assignSpotToDay(+t.value, t.dataset.dayAdd); }
+  });
+}
+const bplannerEl = document.getElementById('bplanner');
+if (bplannerEl) bplannerEl.onclick = function(e){ e.stopPropagation(); openUserPanel('ebike'); };
+const upcloseEl = document.getElementById('upclose');
+if (upcloseEl) upcloseEl.onclick = closeUserPanel;
+if (upBgEl) upBgEl.onclick = closeUserPanel;
+const upclearEl = document.getElementById('upclear');
+if (upclearEl) upclearEl.onclick = clearLocalUserData;
+document.querySelectorAll('.up-tabs button').forEach(function(b){
+  b.onclick = function(){ upTab = b.dataset.tab; renderUserPanel(); };
+});
+const pickcancelEl = document.getElementById('pickcancel');
+if (pickcancelEl) pickcancelEl.onclick = function(){ finishPickBase(); openUserPanel('ebike'); };
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') {
+    if (homePickMode) finishPickBase();
+    if (userPanelEl && userPanelEl.classList.contains('on')) closeUserPanel();
+  }
+});
+
+// ---- Initialisierung ----
+(function initUserFeatures(){
+  loadUserCfg();
+  loadUserPlan();
+  loadRouteCache();
+  spotObjs.forEach(function(o, i){ applySpotStyle(i); });
+  if (typeof rebuildSpotList === 'function') rebuildSpotList();
+  if (typeof planPts !== 'undefined' && planPts.length >= 2 && typeof updatePlan === 'function') updatePlan();
+  if (typeof updForecast === 'function') updForecast();
+})();
 </script>
 </body>
 </html>
