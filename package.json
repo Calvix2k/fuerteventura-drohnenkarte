@@ -1,0 +1,17 @@
+{
+  "name": "fuerteventura-drohnenkarte",
+  "version": "1.0.0",
+  "private": true,
+  "description": "iOS-Huelle (Capacitor) fuer die Fuerteventura-Drohnenkarte",
+  "scripts": {
+    "ios:add": "cap add ios --packagemanager SPM",
+    "ios:sync": "cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.7.1",
+    "@capacitor/ios": "8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  }
+}

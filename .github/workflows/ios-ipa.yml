@@ -1,0 +1,106 @@
+name: iOS IPA bauen
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'free.png'
+      - 'icon-*.png'
+      - 'splash-*.png'
+      - 'vendor/**'
+      - 'ios-assets/**'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - '.github/workflows/ios-ipa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Capacitor installieren
+        run: npm install --no-audit --no-fund
+
+      - name: Web-Dateien fuer die App sammeln
+        run: |
+          rm -rf www
+          mkdir -p www
+          cp index.html manifest.webmanifest sw.js free.png icon-*.png splash-*.png www/
+          cp -R vendor www/vendor
+
+      - name: iOS-Projekt erzeugen (Swift Package Manager)
+        run: npx cap add ios --packagemanager SPM
+
+      - name: App-Icon, Splashscreen und Info.plist anpassen
+        run: |
+          cp ios-assets/AppIcon-1024.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          cp ios-assets/Splash-2732.png ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png
+          cp ios-assets/Splash-2732.png ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png
+          cp ios-assets/Splash-2732.png ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName FV Drohnen" ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 'Zeigt deinen Standort auf der Drohnenkarte.'" ios/App/App/Info.plist || true
+
+      - name: Web-Inhalte synchronisieren
+        run: npx cap sync ios
+
+      - name: Xcode-Version und Schemata anzeigen
+        run: |
+          xcodebuild -version
+          xcodebuild -list -project ios/App/App.xcodeproj
+
+      - name: Unsignierte IPA bauen
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            build | tee xcodebuild.log
+
+      - name: IPA verpacken
+        run: |
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -print -quit)
+          echo "App: $APP_PATH"
+          test -d "$APP_PATH"
+          rm -rf Payload FVDrohnen-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry FVDrohnen-unsigned.ipa Payload
+          ls -lh FVDrohnen-unsigned.ipa
+
+      - name: IPA als Download bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: FVDrohnen-unsigned-ipa
+          path: FVDrohnen-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Build-Log bei Fehler hochladen
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: xcodebuild.log
+          if-no-files-found: ignore
