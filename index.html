@@ -562,6 +562,20 @@ every(15*60*1000, refreshENAIRE);
 const FC_LAT = 28.730, FC_LON = -13.867;
 let fcLat = FC_LAT, fcLon = FC_LON;
 
+// ---- Drohne: DJI Lito 1 (EU-Klasse C0, 249 g) ----
+// Offizielle DJI-Werte: max. Windwiderstand 10,7 m/s (= 38,5 km/h),
+// max. Flugzeit 36 min, max. Flugdistanz 20 km.
+const DRONE = {
+  name: 'DJI Lito 1',
+  maxWindMs: 10.7,
+  maxWindKmh: 38.5,
+  warnWindKmh: 30
+};
+function droneWindLimitText(){
+  return DRONE.maxWindKmh.toFixed(1).replace('.', ',') + ' km/h (' +
+    DRONE.maxWindMs.toFixed(1).replace('.', ',') + ' m/s)';
+}
+
 function nearestTownName(lat, lon){
   if (typeof towns === 'undefined') return 'Kartenmitte';
   let best = null, bd = 1e9;
@@ -604,7 +618,7 @@ async function buildTrip(){
     for (let i = 0; i < dd.time.length; i++) {
       const dt = new Date(dd.time[i] + 'T12:00:00');
       const gust = Math.round(dd.wind_gusts_10m_max[i]);
-      const col = gust < 30 ? '#2e7d32' : (gust < 38 ? '#f9a825' : '#c62828');
+      const col = gust < DRONE.warnWindKmh ? '#2e7d32' : (gust < DRONE.maxWindKmh ? '#f9a825' : '#c62828');
       rows += '<div class="fc-row"><b>' + names[dt.getDay()] + ' ' + String(dt.getDate()).padStart(2,'0') + '.01.</b>' +
         '<span>' + wxIcon(dd.weather_code[i]) + ' ' + Math.round(dd.temperature_2m_max[i]) + '°/' + Math.round(dd.temperature_2m_min[i]) + '°</span>' +
         '<span style="color:' + col + ';font-weight:700">💨 ' + gust + '</span></div>';
@@ -652,8 +666,8 @@ function buildFlightWindow(h){
     const pr = Number(h.precipitation ? h.precipitation[i] : 0);
     const vis = Number(h.visibility ? h.visibility[i] : 20000);
     let score = 2;
-    if (g >= 38 || pr >= 1 || vis < 4000) score = 0;
-    else if (g >= 30 || pr >= 0.2 || vis < 8000) score = 1;
+    if (g >= DRONE.maxWindKmh || pr >= 1 || vis < 4000) score = 0;
+    else if (g >= DRONE.warnWindKmh || pr >= 0.2 || vis < 8000) score = 1;
     if (score === 2) {
       if (runStart < 0) { runStart = i; runLen = 0; }
       runLen++;
@@ -681,7 +695,7 @@ function buildFlightWindow(h){
   }
 
   return summary +
-    '<div class="fwtitle">Flugfenster · nächste 12 h · Böen-Limit Mini 2: 38 km/h</div><div class="fw">'+cells+'</div>';
+    '<div class="fwtitle">Flugfenster · nächste 12 h · Böen-Limit ' + DRONE.name + ': ' + droneWindLimitText() + '</div><div class="fw">'+cells+'</div>';
 }
 async function updForecast(){
   const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + fcLat + '&longitude=' + fcLon +
@@ -696,7 +710,7 @@ async function updForecast(){
       const dt = new Date(d.time[i] + 'T12:00:00');
       const day = names[dt.getDay()] + ' ' + String(dt.getDate()).padStart(2,'0') + '.';
       const gust = Math.round(d.wind_gusts_10m_max[i]);
-      const col = gust < 30 ? '#2e7d32' : (gust < 38 ? '#f9a825' : '#c62828');
+      const col = gust < DRONE.warnWindKmh ? '#2e7d32' : (gust < DRONE.maxWindKmh ? '#f9a825' : '#c62828');
       html += '<div class="fc-row"><b>' + day + '</b><span>' + wxIcon(d.weather_code[i]) + ' ' +
         Math.round(d.temperature_2m_max[i]) + '°/' + Math.round(d.temperature_2m_min[i]) + '°</span>' +
         '<span style="color:' + col + ';font-weight:700">💨 ' + Math.round(d.wind_speed_10m_max[i]) + '/' + gust + '</span></div>';
@@ -965,7 +979,7 @@ async function loadSpotWind(el){
     let cells = '<span style="font-size:9px;color:#5b6b7a;margin-right:3px">12h</span>';
     for (let i = start; i < Math.min(start+12, h.time.length); i++) {
       const g = Math.round(h.wind_gusts_10m[i]);
-      const col = g < 30 ? '#2e7d32' : (g < 40 ? '#f9a825' : '#c62828');
+      const col = g < DRONE.warnWindKmh ? '#2e7d32' : (g < DRONE.maxWindKmh ? '#f9a825' : '#c62828');
       const hh = h.time[i].slice(11,13);
       cells += '<div class="swc" style="background:'+col+'" title="'+hh+':00 · Böen '+g+' km/h"></div>';
     }
@@ -1034,7 +1048,7 @@ async function updWx(){
   try{
     const r = await fetch(u); const j = await r.json(); const cu = j.current;
     const gust = Math.round(cu.wind_gusts_10m);
-    const col = gust < 30 ? '#2e7d32' : (gust < 40 ? '#f9a825' : '#c62828');
+    const col = gust < DRONE.warnWindKmh ? '#2e7d32' : (gust < DRONE.maxWindKmh ? '#f9a825' : '#c62828');
     wxEl.style.borderLeftColor = col;
     document.getElementById('wx2').style.borderLeftColor = col;
     wxEl.innerHTML = '🌡 <b>'+Math.round(cu.temperature_2m)+' °C</b> · 💨 <b>'+Math.round(cu.wind_speed_10m)+' km/h</b> (Böen '+gust+') aus '+compass(cu.wind_direction_10m)+
@@ -1103,9 +1117,9 @@ async function updNow(){
 
     if (v.blocked) {
       color = v.color; icon = '⛔'; head = v.head; detail = v.sub;
-    } else if (gust >= 38) {
+    } else if (gust >= DRONE.maxWindKmh) {
       color = '#c62828'; icon = '⛔'; head = 'Nicht starten – Böen ' + gust + ' km/h';
-    } else if (gust >= 30 || rain >= 0.2 || vis < 8000) {
+    } else if (gust >= DRONE.warnWindKmh || rain >= 0.2 || vis < 8000) {
       color = '#f9a825'; icon = '⚠'; head = 'Nur mit Vorsicht';
       if (v.blocked === false && v.icon === '⚠') detail = v.sub;
     } else if (v.icon === '⚠') {
@@ -1139,7 +1153,7 @@ async function updNow(){
     if (pill) {
       let word = 'startklar';
       if (v.blocked) word = 'gesperrt';
-      else if (gust >= 38) word = 'zu windig';
+      else if (gust >= DRONE.maxWindKmh) word = 'zu windig';
       else if (icon === '🌙') word = 'Nacht';
       else if (color === '#f9a825') word = 'Vorsicht';
       const temp = (c.temperature_2m != null) ? Math.round(c.temperature_2m) + '° · ' : '';

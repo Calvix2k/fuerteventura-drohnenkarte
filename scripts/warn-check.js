@@ -5,7 +5,9 @@ const fs = require('fs');
 const TOPIC = process.env.NTFY_TOPIC;
 const STATE = 'state/warn.json';
 const MAP_URL = 'https://calvix2k.github.io/fuerteventura-drohnenkarte/';
-const GUST_LIMIT = 38;              // Mini 2 Grenze
+const GUST_LIMIT = 38.5;            // DJI Lito 1: 10,7 m/s
+const GUST_WARN = 30;               // Vorsicht ab 30 km/h
+const GUST_LIMIT_TEXT = '38,5';     // Anzeige in der Push-Nachricht
 const LAT = 28.73, LON = -13.87;    // Corralejo
 
 async function http(url, opts, ms) {
@@ -84,7 +86,7 @@ async function publish(title, body, priority, tags) {
 
 function score(gust, rain) {
   if (gust >= GUST_LIMIT || rain >= 1) return 0;
-  if (gust >= 30 || rain >= 0.2) return 1;
+  if (gust >= GUST_WARN || rain >= 0.2) return 1;
   return 2;
 }
 
@@ -174,7 +176,7 @@ function score(gust, rain) {
     // Böen-Warnung
     if (max3 >= GUST_LIMIT && (Date.now() - (state.windAt || 0)) > 3 * 3600 * 1000) {
       await publish('Starker Wind Fuerteventura',
-        'In den nächsten 3 Stunden Böen bis ' + max3 + ' km/h in Corralejo – über dem Mini-2-Limit von ' + GUST_LIMIT + ' km/h.\n' + MAP_URL,
+        'In den nächsten 3 Stunden Böen bis ' + max3 + ' km/h in Corralejo – über dem Lito-1-Limit von ' + GUST_LIMIT_TEXT + ' km/h.\n' + MAP_URL,
         'high', 'wind_face');
       state.windAt = Date.now();
       dirty = true;
