@@ -197,7 +197,7 @@
   .up-close{border:none;background:#eef2f5;border-radius:8px;width:30px;height:30px;font-size:18px;cursor:pointer;color:#13202b}
   .up-privacy{font-size:10.5px;line-height:1.45;color:#3f5262;background:#f1f7f3;border:1px solid #dbeadd;border-radius:9px;padding:6px 8px;margin-bottom:8px}
   .up-tabs{display:flex;gap:4px;margin:8px 0}
-  .up-tabs button{flex:1;padding:8px 4px;border:none;border-radius:9px;background:#eef2f5;font-size:12px;font-weight:700;cursor:pointer;color:#13202b}
+  .up-tabs button{flex:1;padding:8px 2px;border:none;border-radius:9px;background:#eef2f5;font-size:11px;font-weight:700;cursor:pointer;color:#13202b}
   .up-tabs button.on{background:#0a7d3c;color:#fff}
   .up-sec{font-size:11.5px;line-height:1.45;margin:8px 0}
   .up-sec h3{font-size:12.5px;margin:10px 0 4px;color:#13202b}
@@ -385,6 +385,7 @@
     <button data-tab="ebike" class="on">🚲 E-Bike</button>
     <button data-tab="days">📅 Tage</button>
     <button data-tab="now">📍 Jetzt</button>
+    <button data-tab="offline">📦 Offline</button>
   </div>
   <div id="up-body"></div>
 </div>
@@ -868,7 +869,10 @@ const spots = [
   [28.055,-14.330,'Morro Jable','88 km · Leuchtturm und Playa del Matorral. Südlich des Leuchtturms beginnt das ENP – nördlich bleiben.','Zugang: Bus bis Morro Jable, Parken am Hafen.'],
   [28.1899,-14.1262,'Playa de Tarajalejo','66 km · Schwarze Sandbucht am Ostufer, ruhiges Wasser, Dorf drumherum. Start am Strand südlich des Ortes.','Zugang: Bus bis Tarajalejo, am Strand parken.'],
   [28.0735,-14.3060,'Playa de Esquinzo','85 km · Weiter Sandstrand zwischen Morro Jable und dem ENP, oft menschenleer.','Zugang: Bus bis Morro Jable, dann 10 Min. zu Fuß.'],
-  [28.1775,-14.1634,'Playa de La Lajita','68 km · Ruhige Bucht an der Ostküste, Palmen, klares Wasser. Start am Strand, Dorf meiden.','Zugang: Bus 01/06 bis La Lajita, 5 Min. zum Strand.']
+  [28.1775,-14.1634,'Playa de La Lajita','68 km · Ruhige Bucht an der Ostküste, Palmen, klares Wasser. Start am Strand, Dorf meiden.','Zugang: Bus 01/06 bis La Lajita, 5 Min. zum Strand.'],
+  [28.735,-13.945,'Majanicho – Fischerbucht','8 km · Kleiner Fischerort an der Nordküste mit Lavaküste und Brandung. Start außerhalb der Häuser, nicht über Menschen fliegen; angrenzende Schutzgebiete beachten.','Zugang: ab Corralejo Richtung Majanicho, E-Bike am Ortseingang abstellen – letzte Meter ggf. Schotter.'],
+  [28.690,-13.940,'Lajares – Lavafeld','9 km · Offene Lavalandschaft nordwestlich von Lajares mit Blick zum Calderón Hondo und zur Küste. Start außerhalb der Ortslage, nicht in den Krater fliegen.','Zugang: FV-10 bis Lajares, am Ortsrand aufs Lavafeld – E-Bike am Wegesrand abstellen.'],
+  [28.695,-13.955,'Costa de Lajares','10 km · Wilde Lavaküste nördlich von Lajares mit Brandung und Weitblick. Wind und angrenzende Vogelschutzgebiete beachten – nur an freien Punkten starten.','Zugang: ab Lajares Richtung Küste; letzter Abschnitt Schotterpiste – E-Bike vorher abstellen.']
 ];
 const spotObjs = [];
 // ---- Kultur & Sehenswürdigkeiten ----
@@ -884,7 +888,7 @@ const sights = [
   [28.3930,-14.0715,'Ermita de la Virgen de la Peña','⛪','Wallfahrtskirche im Palmental – Vega de Río Palmas'],
   [28.6800,-14.0104,'Castillo de El Cotillo','🏰','Wehrturm aus dem 18. Jh. am Hafen – El Cotillo'],
   [28.1086,-14.3789,'Playa de Cofete','🏝','Weitläufiger Strand am Fuß der Jandía-Berge – ENP, nicht fliegen'],
-  [28.1239,-14.3763,'Villa Winter','🏚','Rätselvilla aus den 1940ern – ENP, nicht fliegen'],
+  [28.1239,-14.3763,'Nazi-Villa (Villa Winter)','🏚','Sagenumwobene Villa von Gustav Winter aus den 1940er-Jahren, oft „Nazi-Villa“ genannt – im Naturpark Jandía (ENP), nicht fliegen, nur anschauen. Ab Corralejo mit dem E-Bike nicht als Tagestour machbar.'],
   [28.3996,-14.1556,'Ajuy','🏝','Basalthöhlen und Steilküste – ENP, nicht fliegen'],
   [28.5965,-13.9765,'Montaña de Tindaya','⛰','Heiliger Vulkanberg – geschützt, nicht fliegen'],
   [28.3598,-14.0135,'Caldera de Gairía','⛰','Vulkankrater bei Tuineje – Naturschutzgebiet'],
@@ -1011,7 +1015,7 @@ const extra = [
   ['Kultur & Sehenswürdigkeiten', sightLayer, true, '#6d4c41'],
   ['Erdhörnchen-Hotspots', squirrelLayer, false, '#8d6e63'],
   ['Kandidaten (grün)', cand, true, '#2e7d32'],
-  ['Empfohlene Spots (1–5)', spotLayer, true, '#0a7d3c'],
+  ['Empfohlene Spots', spotLayer, true, '#0a7d3c'],
   ['Bus-Haltestellen (Tiadhe)', busLayer, false, '#1565c0'],
   ['Windpfeile (aktuell)', windLayer, false, '#0a7d3c']
 ];
@@ -2735,7 +2739,7 @@ async function computeAllRoutes(force){
     }
     saveRouteCache();
     if (upTab === 'ebike') renderEbikeRows();
-    if (upTab === 'now') renderNowRows();
+    if (upTab === 'now') { renderNowRows(); if (typeof renderFutureRows === 'function') renderFutureRows(); }
     if (typeof rebuildSpotList === 'function') rebuildSpotList();
     if (p < todo.length - 1) await sleep(550);
   }
@@ -3360,6 +3364,339 @@ document.addEventListener('keydown', function(e){
   if (typeof planPts !== 'undefined' && planPts.length >= 2 && typeof updatePlan === 'function') updatePlan();
   if (typeof updForecast === 'function') updForecast();
 })();
+</script>
+<script>
+// ============================================================
+//  Erweiterung: Morgen/Übermorgen-Ranking + Offline/Export/Import
+// ============================================================
+let futureWx = null, futureAt = 0, futureLoading = false, futureError = '';
+
+function addDaysKey(baseKey, offset){
+  const d = parseYMD(baseKey);
+  if (!d) return baseKey;
+  d.setDate(d.getDate() + offset);
+  return fmtYMD(d);
+}
+function computeDayWindow(h, ds){
+  if (!h || !h.time) return null;
+  const t = h.time;
+  let bestStart = -1, bestLen = 0, runStart = -1, runLen = 0, maxGust = null;
+  for (let k = 0; k < t.length; k++) {
+    if (t[k].slice(0, 10) !== ds) continue;
+    const hh = parseInt(t[k].slice(11, 13), 10);
+    if (hh < 7 || hh > 19) continue;
+    const g = Math.round(h.wind_gusts_10m[k]);
+    if (maxGust === null || g > maxGust) maxGust = g;
+    const pr = Number(h.precipitation ? h.precipitation[k] : 0);
+    const vis = Number(h.visibility ? h.visibility[k] : 20000);
+    if (hourScore(g, pr, vis) === 2) {
+      if (runStart < 0) { runStart = k; runLen = 0; }
+      runLen++;
+      if (runLen > bestLen) { bestLen = runLen; bestStart = runStart; }
+    } else {
+      runStart = -1; runLen = 0;
+    }
+  }
+  if (maxGust === null) return null;
+  let bestGust = null;
+  if (bestLen) {
+    for (let k = bestStart; k < bestStart + bestLen && k < t.length; k++) {
+      const g = Math.round(h.wind_gusts_10m[k]);
+      if (bestGust === null || g > bestGust) bestGust = g;
+    }
+  }
+  return {
+    maxGust: maxGust,
+    bestGust: bestGust,
+    bestLen: bestLen,
+    bestStart: bestLen ? t[bestStart].slice(11, 13) : null,
+    bestEnd: bestLen ? t[Math.min(bestStart + bestLen, t.length - 1)].slice(11, 13) : null
+  };
+}
+async function loadFutureRanking(){
+  if (futureLoading) return;
+  futureLoading = true;
+  futureError = '';
+  if (upTab === 'now') renderFutureRows();
+  try {
+    const lats = spotObjs.map(function(o){ return o.lat.toFixed(4); }).join(',');
+    const lons = spotObjs.map(function(o){ return o.lon.toFixed(4); }).join(',');
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + lats + '&longitude=' + lons +
+      '&hourly=wind_speed_10m,wind_gusts_10m,precipitation,visibility&timezone=Atlantic%2FCanary&forecast_days=3';
+    const j = await fetchJsonTimeout(u, 15000);
+    const arr = Array.isArray(j) ? j : [j];
+    futureWx = spotObjs.map(function(o, i){ return (arr[i] && arr[i].hourly) ? arr[i].hourly : null; });
+    futureAt = Date.now();
+  } catch (e) {
+    futureError = e && e.message ? e.message : 'Fehler';
+    futureWx = null;
+  }
+  futureLoading = false;
+  if (upTab === 'now') renderFutureRows();
+}
+function futureRankingRows(ds){
+  if (!futureWx) return [];
+  return spotObjs.map(function(o, i){
+    const h = futureWx[i];
+    if (!h) return null;
+    const v = legalVerdict(L.latLng(o.lat, o.lon));
+    if (v.blocked) return null;
+    const w = computeDayWindow(h, ds);
+    if (!w) return null;
+    const est = bikeEstimate(i);
+    let color = '#c62828', label = 'kein Fenster';
+    if (w.bestLen >= 2) { color = '#2e7d32'; label = 'gutes Fenster'; }
+    else if (w.bestLen === 1) { color = '#f9a825'; label = 'kurzes Fenster'; }
+    if (v.hits && v.hits.length && w.bestLen > 0) {
+      color = '#f9a825';
+      label = (w.bestLen >= 2 ? 'Fenster' : 'kurz') + ' · Zone prüfen';
+    }
+    let score = w.bestLen * 60 + (w.bestLen >= 1 ? (40 - w.bestGust) * 2 : -(w.maxGust));
+    if (est) {
+      score -= Math.min(est.oneWayMin, 180) * 0.6;
+      if (est.cls === 'green') score += 40;
+      else if (est.cls === 'red') score -= 60;
+    }
+    return {i: i, o: o, v: v, w: w, est: est, color: color, label: label, score: score};
+  }).filter(Boolean).sort(function(a, b){
+    const ag = a.w.bestGust == null ? 99 : a.w.bestGust;
+    const bg = b.w.bestGust == null ? 99 : b.w.bestGust;
+    return b.score - a.score || ag - bg;
+  });
+}
+function renderFutureRows(){
+  const el = document.getElementById('futureRows');
+  if (!el) return;
+  const tm = document.getElementById('futureTime');
+  if (tm) tm.textContent = futureAt ? ('Stand ' + new Date(futureAt).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) + ' Uhr') : '';
+  if (!futureWx) {
+    if (futureLoading) el.innerHTML = '<div class="up-empty">Vorhersage für alle Spots wird geladen …</div>';
+    else if (futureError) el.innerHTML = '<div class="up-empty">Vorhersage-Ranking nicht verfügbar (' + esc(futureError) + '). <button class="up-btn" data-act="future-refresh">Erneut versuchen</button></div>';
+    else el.innerHTML = '<div class="up-empty">Vorhersage wird geladen …</div>';
+    return;
+  }
+  const today = todayCanaryKey();
+  let html = '';
+  [1, 2].forEach(function(off){
+    const ds = addDaysKey(today, off);
+    const dd = parseYMD(ds);
+    const title = (off === 1 ? 'Morgen' : 'Übermorgen') + ' · ' + UP_DAY_NAMES[dd.getDay()] + ', ' +
+      String(dd.getDate()).padStart(2, '0') + '.' + String(dd.getMonth() + 1).padStart(2, '0') + '.';
+    const rows = futureRankingRows(ds);
+    html += '<div class="up-note" style="font-weight:700;color:#13202b;margin-top:8px">' + title + '</div>';
+    if (!rows.length) { html += '<div class="up-empty">Keine freien Spots mit Vorhersage.</div>'; return; }
+    rows.slice(0, 6).forEach(function(r, idx){
+      const meta = [];
+      if (r.w.bestLen >= 1) meta.push('✅ ' + r.w.bestStart + '–' + r.w.bestEnd + ' Uhr · Böen ' + r.w.bestGust + ' km/h' + (r.w.bestGust < r.w.maxGust ? ' (Tagesmax ' + r.w.maxGust + ')' : ''));
+      else meta.push('⛔ kein grünes Fenster · Böen bis ' + r.w.maxGust + ' km/h');
+      if (r.est) meta.push('🚲 ' + Math.round(r.est.oneWayMin) + ' min ab Basis · ' + r.est.label);
+      else if (userCfg.home) meta.push('🚲 Route lädt …');
+      else meta.push('🚲 Basis fehlt');
+      if (r.v.hits && r.v.hits.length) meta.push('ℹ Zone prüfen');
+      html += '<div class="up-spot"><span class="up-dot" style="background:' + r.color + '"></span><div class="up-main">' +
+        '<span class="nm" data-goto-spot="' + r.i + '">#' + (idx + 1) + ' · ' + (r.i + 1) + '. ' + esc(r.o.name) + '</span> ' +
+        '<span class="up-badge" style="background:' + r.color + '">' + r.label + '</span><span class="meta">' + meta.join(' · ') + '</span></div></div>';
+    });
+    html += '<div class="up-note">Top ' + Math.min(6, rows.length) + ' von ' + rows.length + ' freien Spots · gesperrte Spots ausgeblendet.</div>';
+  });
+  el.innerHTML = html;
+}
+
+// ---- Offline-Paket-Check + lokaler Export/Import ----
+function fmtAgo(ts){
+  if (!ts) return 'noch nie';
+  const m = Math.round((Date.now() - ts) / 60000);
+  if (m < 1) return 'gerade eben';
+  if (m < 60) return 'vor ' + m + ' min';
+  const h = Math.round(m / 60);
+  if (h < 48) return 'vor ' + h + ' h';
+  return 'vor ' + Math.round(h / 24) + ' Tagen';
+}
+function renderOfflineTab(body){
+  body.innerHTML = '<div class="up-sec"><h3>Offline-Paket-Check</h3>' +
+    '<div class="up-note">Prüft, ob App-Shell, Kartenkacheln, Wetterstand und deine Planung auf diesem Gerät offline verfügbar sind. Kartenkacheln speicherst du auf der Karte über <b>Offline</b>.</div>' +
+    '<div id="offCheck" class="up-list"><div class="up-empty">Prüfe …</div></div>' +
+    '<div class="up-row"><button class="up-btn" data-act="offline-check">Status aktualisieren</button>' +
+    '<button class="up-btn g" data-act="offline-save">Offline-Karten jetzt speichern</button></div>' +
+    '<div class="up-note">Am zuverlässigsten klappt das Speichern, wenn die Seite als PWA zum Home-Bildschirm hinzugefügt wurde und die Karte einmal online geladen ist.</div></div>' +
+    '<div class="up-sec"><h3>Planung exportieren / importieren</h3>' +
+    '<div class="up-note">Sichert Basis, E-Bike-Einstellungen, Reisezeitraum, Merkliste, besuchte Spots und Tagesplan als lokale JSON-Datei. <b>Achtung:</b> Der Export enthält deine private Basis – nur für dich, nicht weitergeben oder veröffentlichen! Routen werden beim Import neu berechnet.</div>' +
+    '<div class="up-row"><button class="up-btn" data-act="plan-export">⬇ Export (JSON)</button>' +
+    '<button class="up-btn" data-act="plan-import">⬆ Import (JSON)</button>' +
+    '<input id="planImportFile" type="file" accept=".json,application/json" style="display:none"></div></div>' +
+    '<div class="up-sec"><h3>Datenschutz</h3><div class="up-note">Alle persönlichen Daten liegen nur im localStorage dieses Geräts. Beim Löschen der Browser-/PWA-Daten sind sie weg – vorher Export anlegen.</div>' +
+    '<button class="up-btn r" data-act="clear-local">Lokale Daten löschen</button></div>';
+  updateOfflineCheck();
+}
+async function updateOfflineCheck(){
+  const el = document.getElementById('offCheck');
+  if (!el) return;
+  el.innerHTML = '<div class="up-empty">Prüfe Offline-Paket …</div>';
+  let tileCount = 0, shellCount = 0, cacheErr = '';
+  const tileRe = /opentopomap|arcgisonline|cartocdn|eox\.at|ign\.es/i;
+  try {
+    if ('caches' in window) {
+      const names = await caches.keys();
+      for (const nm of names) {
+        const c = await caches.open(nm);
+        const keys = await c.keys();
+        keys.forEach(function(r){ if (tileRe.test(r.url)) tileCount++; else shellCount++; });
+      }
+    } else cacheErr = 'Cache API nicht verfügbar';
+  } catch (e) {
+    cacheErr = e && e.message ? e.message : 'Cache nicht lesbar';
+  }
+  if (!document.getElementById('offCheck')) return;
+  let meta = null;
+  try { meta = JSON.parse(localStorage.getItem('fvOffline') || 'null'); } catch (e) {}
+  const swActive = ('serviceWorker' in navigator) && !!navigator.serviceWorker.controller;
+  let wxAt = 0;
+  try { wxAt = +localStorage.getItem('fvWxAt') || 0; } catch (e) {}
+  const wxAge = wxAt ? (Date.now() - wxAt) / 3600000 : null;
+  const routesN = Object.keys(routeCache).length;
+  const favN = userPlan.fav.length;
+  const visN = Object.keys(userPlan.visited).filter(function(k){ return userPlan.visited[k]; }).length;
+  const dayN = Object.keys(userPlan.days).length;
+  function row(color, name, detail){
+    return '<div class="up-spot"><span class="up-dot" style="background:' + color + '"></span><div class="up-main">' +
+      '<span class="nm" style="cursor:default">' + name + '</span><span class="meta">' + detail + '</span></div></div>';
+  }
+  let html = '';
+  html += row(swActive ? '#2e7d32' : '#f9a825', 'App-Shell / Service Worker',
+    swActive ? ('Aktiv – ' + shellCount + ' App-Dateien im Cache; die Seite startet offline.') :
+    'Nicht aktiv – auf HTTPS nach erstem Laden neu laden bzw. auf dem iPhone zum Home-Bildschirm hinzufügen.');
+  if (cacheErr) html += row('#c62828', 'Offline-Karten', 'Nicht verfügbar: ' + esc(cacheErr));
+  else if (tileCount > 0) html += row('#2e7d32', 'Offline-Karten', tileCount + ' Kacheln im Cache' +
+    (meta ? ' · zuletzt gespeichert ' + fmtAgo(meta.at) + ' (' + meta.tiles + ' Kacheln, ' + meta.mb + ' MB, ' + esc(meta.src || '') + ')' : ''));
+  else html += row('#c62828', 'Offline-Karten', 'Noch keine Kartenkacheln gespeichert – auf der Karte auf „Offline“ tippen.');
+  html += row(wxAge != null && wxAge < 6 ? '#2e7d32' : (wxAge != null ? '#f9a825' : '#c62828'), 'Wetterstand',
+    wxAge != null ? ('Zuletzt aktualisiert ' + fmtAgo(wxAt) + (wxAge < 6 ? ' – für offline ok.' : ' – älter als 6 h, vor Abreise aktualisieren.')) : 'Noch kein Wetterstand gespeichert.');
+  html += row(userCfg.home && routesN > 0 ? '#2e7d32' : (userCfg.home ? '#f9a825' : '#546e7a'), 'Deine Planung',
+    (userCfg.home ? 'Basis gesetzt' : 'Keine Basis gesetzt') + ' · ' + routesN + ' Routen gecacht · ★ ' + favN + ' · ✓ ' + visN + ' · ' + dayN + ' Tage geplant.');
+  el.innerHTML = html;
+}
+function exportUserPlan(){
+  const data = {
+    version: 1,
+    app: 'fuerteventura-drohnenkarte',
+    exportedAt: new Date().toISOString(),
+    config: {
+      home: userCfg.home ? {lat: userCfg.home.lat, lon: userCfg.home.lon} : null,
+      bikeRangeKm: userCfg.bikeRangeKm,
+      bikeSpeedKmh: userCfg.bikeSpeedKmh,
+      bikeReservePct: userCfg.bikeReservePct,
+      tripStart: userCfg.tripStart,
+      tripEnd: userCfg.tripEnd
+    },
+    plan: {
+      fav: userPlan.fav.slice(),
+      visited: Object.assign({}, userPlan.visited),
+      days: JSON.parse(JSON.stringify(userPlan.days))
+    }
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mein-plan-export.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+}
+function validSpotIdx(i){ return Number.isInteger(i) && i >= 0 && i < spotObjs.length; }
+async function importPlanFile(file){
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if (!data || data.app !== 'fuerteventura-drohnenkarte' || !data.config || !data.plan) throw new Error('Keine gültige Plan-Datei.');
+    if (!confirm('Lokale Planung durch die Import-Datei ersetzen? Deine bisherige Basis, Merkliste und Tagesplanung auf diesem Gerät werden überschrieben.')) return;
+    const c = data.config || {};
+    userCfg.home = (c.home && isFinite(+c.home.lat) && isFinite(+c.home.lon) && Math.abs(+c.home.lat) <= 90 && Math.abs(+c.home.lon) <= 180)
+      ? {lat: +c.home.lat, lon: +c.home.lon} : null;
+    userCfg.bikeRangeKm = clampNum(c.bikeRangeKm, 5, 300, DEFAULT_USER_CFG.bikeRangeKm);
+    userCfg.bikeSpeedKmh = clampNum(c.bikeSpeedKmh, 8, 45, DEFAULT_USER_CFG.bikeSpeedKmh);
+    userCfg.bikeReservePct = clampNum(c.bikeReservePct, 0, 60, DEFAULT_USER_CFG.bikeReservePct);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(c.tripStart || '') && parseYMD(c.tripStart)) userCfg.tripStart = c.tripStart;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(c.tripEnd || '') && parseYMD(c.tripEnd)) userCfg.tripEnd = c.tripEnd;
+    if (parseYMD(userCfg.tripEnd) < parseYMD(userCfg.tripStart)) userCfg.tripEnd = userCfg.tripStart;
+    const p = data.plan || {};
+    const newPlan = {fav: [], visited: {}, days: {}};
+    if (Array.isArray(p.fav)) newPlan.fav = Array.from(new Set(p.fav.map(Number).filter(validSpotIdx)));
+    if (p.visited && typeof p.visited === 'object') {
+      Object.keys(p.visited).forEach(function(k){ const i = +k; if (p.visited[k] && validSpotIdx(i)) newPlan.visited[i] = true; });
+    }
+    if (p.days && typeof p.days === 'object') {
+      Object.keys(p.days).forEach(function(d){
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !Array.isArray(p.days[d])) return;
+        const arr = Array.from(new Set(p.days[d].map(Number).filter(validSpotIdx)));
+        if (arr.length) newPlan.days[d] = arr;
+      });
+    }
+    userPlan = newPlan;
+    routeCache = {};
+    routesRunningKey = '';
+    activeRunId++;
+    saveUserCfg();
+    saveUserPlan();
+    saveRouteCache();
+    spotObjs.forEach(function(o, i){ applySpotStyle(i); });
+    if (typeof rebuildSpotList === 'function') rebuildSpotList();
+    if (typeof updForecast === 'function') updForecast();
+    if (userCfg.home) computeAllRoutes(true);
+    renderUserPanel();
+    alert('Planung importiert.' + (userCfg.home ? ' Routen werden neu berechnet.' : ''));
+  } catch (e) {
+    alert('Import fehlgeschlagen: ' + (e && e.message ? e.message : 'ungültige Datei'));
+  }
+}
+
+// ---- Overrides für die neuen Bereiche ----
+const baseRenderUserPanel = renderUserPanel;
+renderUserPanel = function(){
+  if (upTab !== 'offline') { baseRenderUserPanel(); return; }
+  const body = document.getElementById('up-body');
+  if (!body) return;
+  lastRenderedTab = 'offline';
+  document.querySelectorAll('.up-tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === upTab); });
+  renderOfflineTab(body);
+  if (userPanelEl) userPanelEl.scrollTop = 0;
+};
+const baseRenderNowTab = renderNowTab;
+renderNowTab = function(body){
+  baseRenderNowTab(body);
+  const sec = document.createElement('div');
+  sec.className = 'up-sec';
+  sec.innerHTML = '<h3>Morgen &amp; übermorgen</h3>' +
+    '<div class="up-note">Beste Flugfenster der nächsten zwei Tage (07–19 Uhr) – sortiert nach Fensterlänge, Böen und E-Bike-Erreichbarkeit. Gesperrte Spots sind ausgeblendet.</div>' +
+    '<div class="up-row"><button class="up-btn" data-act="future-refresh">Vorhersage-Ranking aktualisieren</button><span class="up-note" id="futureTime"></span></div>' +
+    '<div id="futureRows" class="up-list"></div>';
+  body.appendChild(sec);
+  renderFutureRows();
+  if (!futureWx && !futureLoading) loadFutureRanking();
+};
+if (userPanelEl) {
+  userPanelEl.addEventListener('click', function(e){
+    const el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    const act = el.dataset.act;
+    if (act === 'future-refresh') { futureWx = null; futureAt = 0; futureError = ''; renderFutureRows(); loadFutureRanking(); }
+    else if (act === 'offline-check') { updateOfflineCheck(); }
+    else if (act === 'offline-save') { closeUserPanel(); if (typeof saveOffline === 'function') saveOffline(); }
+    else if (act === 'plan-export') { exportUserPlan(); }
+    else if (act === 'plan-import') { const inp = document.getElementById('planImportFile'); if (inp) inp.click(); }
+    else if (act === 'clear-local') { clearLocalUserData(); }
+  });
+  userPanelEl.addEventListener('change', function(e){
+    const t = e.target;
+    if (t && t.id === 'planImportFile') {
+      const f = t.files && t.files[0];
+      t.value = '';
+      if (f) importPlanFile(f);
+    }
+  });
+}
 </script>
 </body>
 </html>
