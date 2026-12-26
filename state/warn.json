@@ -1,5 +1,5 @@
 {
-  "sig": "Aviso de costeros de nivel amarillo|2026-12-20T12:00:00-00:00|Moderate;Aviso de costeros de nivel amarillo|2026-12-21T00:00:00-00:00|Moderate;Aviso de costeros de nivel naranja|2026-12-20T15:00:00-00:00|Severe;Aviso de vientos de nivel amarillo|2026-12-25T03:00:00-00:00|Moderate",
+  "sig": "Aviso de vientos de nivel amarillo|2026-12-25T03:00:00-00:00|Moderate",
   "briefing": "2026-12-25",
-  "windAt": 1798236227253
+  "windAt": 1798252308079
 }
